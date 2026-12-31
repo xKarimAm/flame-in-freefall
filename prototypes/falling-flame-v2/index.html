@@ -20,9 +20,9 @@ h1,h2,.count{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-sp
 h1{font-size:clamp(4rem,11.5vw,11.5rem);max-width:6.2em}
 h2{font-size:clamp(2.5rem,5.2vw,5.5rem);max-width:9em}
 .count{font-size:clamp(7rem,19vw,19rem);line-height:.78;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.count{margin-bottom:.07em;text-decoration:none}a.count:hover{color:var(--blue)}.warm{color:#ffb35c}
-.count+h2{font-size:clamp(1.75rem,3vw,3rem);max-width:14em}
-p{max-width:36ch}
+.count{margin-bottom:.1em;text-decoration:none}a.count:hover{color:var(--blue)}.warm{color:#ffb35c}
+ .count+h2{font-size:clamp(1.75rem,3vw,3rem);max-width:14em}
+p{max-width:min(36ch,31vw);font-size:1.12em;line-height:1.42}
 a{color:inherit;text-underline-offset:.22em;text-decoration-color:var(--blue);text-decoration-thickness:2px}
 a:hover{color:var(--blue)} :focus-visible{outline:3px solid var(--moon);outline-offset:4px}
 header{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--gutter)}
@@ -31,21 +31,23 @@ header a{text-decoration:none;font-weight:500}
 .btn{display:inline-block;background:var(--moon);color:#0b0c10;font:500 1.0625rem Barlow,sans-serif;padding:14px 22px;border:0;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
 .btn:hover{background:#fff;color:#0b0c10}.btn:active{transform:scale(.97)}
 .quiet{background:#1a1e2a;color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:10px}
-.live{width:min(410px,100%);display:grid;gap:12px}
+.pair{display:contents}.live{width:min(410px,31vw);display:grid;gap:12px}
 .live label{display:flex;justify-content:space-between;font-weight:500}
 .live output{font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--moon);cursor:grab}
 #answer{min-height:1.5em}#near{font-size:clamp(5rem,12vw,12rem)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;width:100%}.facts dt{color:var(--soft)}.facts dd{margin:0;font:700 clamp(1.75rem,3vw,3rem)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
-@media(min-width:761px){.facts{position:absolute;left:69%;top:50%;width:56vw;transform:translate(-50%,-50%);height:min(54svh,40vw);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0}.facts div{align-self:start}.facts div:nth-child(odd){margin-left:-3.5vw}.facts div:nth-child(n+3){align-self:end}.facts div:nth-child(even){justify-self:end;min-width:min(11vw,9em)}.facts dd{white-space:nowrap}}
+@media(min-width:761px) and (min-aspect-ratio:901/1000){.facts{position:absolute;left:69%;top:50%;width:56vw;transform:translate(-50%,-50%);height:min(54svh,40vw);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0}.facts div{align-self:start}.facts div:nth-child(odd){margin-left:-3.5vw}.facts div:nth-child(n+3){align-self:end}.facts div:nth-child(even){justify-self:end;min-width:min(11vw,9em)}.facts dd{white-space:nowrap}}
 #axes{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;font-size:.875rem;color:var(--soft)}
 #axes span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
 #axes b{position:absolute;transform:translate(-50%,-50%);font-weight:500;color:var(--ink);white-space:nowrap}#axes .lf{transform:translate(0,-50%)}
 #axes .mk{background:var(--ground);padding:0 6px;color:var(--moon);font-weight:500;transform:translate(16px,-50%)}
-@media(max-width:760px){
- .copy{gap:14px;padding-bottom:28px} p{max-width:none} .count{font-size:34vw} h1{font-size:19vw}
- .live{gap:4px} .live .row{flex-wrap:nowrap} .live .btn{padding:12px 14px;font-size:1rem} #near{font-size:24vw}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ .copy{gap:14px;padding-bottom:28px} p{max-width:none;font-size:1em} .count{font-size:min(34vw,13rem)} h1{font-size:min(19vw,8rem)}
+ .live{gap:4px;width:min(100%,560px)} .live .row{flex-wrap:nowrap} .live .btn{padding:12px 14px;font-size:1rem} .pair{display:flex;align-items:baseline;gap:12px} #near{font-size:min(19vw,8rem);margin:0} .pair h2{font-size:2rem}
 }
+@media(min-width:761px) and (min-aspect-ratio:901/1000) and (max-height:800px){.copy{gap:12px} .pair{display:flex;align-items:baseline;gap:16px} #near{font-size:15svh;margin:0} .live{gap:4px}}
+@media(max-width:760px) and (max-height:740px){.copy{gap:8px;padding-bottom:18px} p{font-size:.95em;line-height:1.35} #answer{display:none} input[type=range]{height:24px} .live{gap:0} .live .row{margin-top:6px} .facts{gap:8px 20px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
 </head>
@@ -54,16 +56,16 @@ input[type=range]{width:100%;height:32px;accent-color:var(--moon);cursor:grab}
 <header><a class="brand" href="#top">Firebreak</a><a data-data href="data.html">Open the data</a></header>
 <div id="axes" aria-hidden="true"></div>
 <main id="top">
-<section><div class="copy"><h1>Fire with no way up</h1><p>On Earth, hot air rises and pulls a flame upward. In orbit it can’t. Firebreak maps the small fires NASA has lit up there, and shows where that knowledge runs out for a base on the Moon.</p></div></section>
+<section><div class="copy"><h1>Fire with no way up</h1><p>A fire in a spacecraft leaves the crew almost nowhere to run. So NASA lights small fires in space to learn how they behave. Follow this flame to see what those tests can tell us about a Moon base.</p></div></section>
 <section><div class="copy"><a class="count" href="https://psi.nasa.gov">1,883</a><h2>test records, one light each</h2><p>NASA keeps them in a free public library. Blue tests used gas or drops of liquid fuel. Amber tests used cloth, plastic or wax. Grey ones are mostly smoke tests.</p></div></section>
 <section><div class="copy"><a class="count" href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">100%</a><h2>oxygen. Apollo 1, 1967</h2><p>The air around you is 21% oxygen. This cabin held pure oxygen for a test on the ground. Fire killed all three astronauts. More oxygen helps things burn.</p></div></section>
-<section><div class="copy"><h2>Now let go of gravity</h2><p>You are beside the space station. Hot air no longer rises, so nothing stretches the flame. Oxygen drifts in from every side, and a small flame often turns round and blue.</p></div></section>
+<section><div class="copy"><h2>Now let go of gravity</h2><p>On Earth, hot air rises and stretches a flame upward. In orbit it does not rise. Oxygen drifts in from every side, and a small flame is often a blue ball.</p></div></section>
 <section><div class="copy"><dl class="facts"><div><dt>What burned</dt><dd>A drop of methanol</dd></div><div><dt>Oxygen in the air</dt><dd>21%</dd></div><div><dt>Air pressure</dt><dd>101 kPa</dd></div><div><dt>Burned for</dt><dd>19.5 seconds</dd></div></dl><h2>This is one test</h2><p>A drop 3.3 mm wide, lit on the station on <a href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">24 August 2011</a>, in air like yours. Every light is a row of measurements like this one, and many rows have gaps.</p></div></section>
 <section><div class="copy"><a class="count" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">1,029</a><h2>in the combustion rack</h2><p>A sealed chamber on the station, where NASA sets the oxygen and the pressure. The fuel here was always a gas or drops of liquid.</p></div></section>
 <section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-25">250</a><h2>in the glovebox</h2><p>Small pieces of cloth, plastic and wax, closer to the things people live with. The highest starting oxygen listed is 22.2%, near the air you breathe.</p></div></section>
 <section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-98">17</a><h2>on cargo ships leaving the station</h2><p>With nobody on board, NASA could burn bigger pieces, up to 94 cm long. Thirteen are burn tests. Four are checks of the airflow.</p></div></section>
 <section><div class="copy"><a class="count" data-data href="data.html">986</a><h2>list their full air</h2><p>To compare a test with a place you need two numbers: how much oxygen, and how hard the air presses. Watch the lights without both go out. Every amber one goes.</p></div></section>
-<section><div class="copy"><a class="count" id="near" data-data href="data.html" aria-live="polite"></a><h2>near this air</h2><p>Up is more oxygen. Right is more pressure. The ring starts at the air NASA is targeting for long Moon stays. Move it.</p><p id="answer" aria-live="polite"></p><div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"><div class="row"><button class="btn" data-p="56.5" data-o="34">Moon-base air</button><button class="btn quiet" data-p="101.5" data-o="21">Station air</button></div></div></div></section>
+<section><div class="copy"><div class="pair"><a class="count" id="near" data-data href="data.html" aria-live="polite"></a><h2>near this air</h2></div><p>Up is more oxygen. Right is more pressure. The ring starts at the air NASA is targeting for long Moon stays. Move it.</p><p id="answer" aria-live="polite"></p><div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"><div class="row"><button class="btn" data-p="56.5" data-o="34">Moon-base air</button><button class="btn quiet" data-p="101.5" data-o="21">Station air</button></div></div></div></section>
 <section><div class="copy"><div class="count">0</div><h2>in Moon gravity</h2><p>The Moon pulls about one sixth as hard as Earth, so hot air there would rise slowly. No test in this archive ran in that pull. NASA <a href="https://ntrs.nasa.gov/citations/20260000646">plans to burn four samples there</a>.</p><div class="row"><a class="btn" data-data href="data.html">Open the data</a><a class="btn quiet" href="data.html#sources">Sources</a></div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>

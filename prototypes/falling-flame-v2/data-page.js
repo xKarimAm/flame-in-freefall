@@ -2,7 +2,7 @@
 import { nearest } from './js/air.js';
 const $ = i => document.getElementById(i), T = window.TESTS, kpa = $('kpa'), o2 = $('o2'), q = new URLSearchParams(location.search);
 const KIND = [['Gas', '--gas'], ['Droplets', '--gas'], ['Cloth, plastic, wax', '--solid'], ['Smoke', '--soft'], ['Checks', '--soft']];
-const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out', 'flow-terminated': 'Flow was shut off', disruption: 'Droplet was disrupted', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'Did not light' };
+const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out, fuel left', 'flow-terminated': 'Still burning when stopped', disruption: 'Droplet was disrupted', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'No hot flame started' };
 for (const [k, el] of [['kpa', kpa], ['o2', o2]]) { const v = parseFloat(q.get(k)); if (Number.isFinite(v)) el.value = Math.min(+el.max, Math.max(+el.min, v)); }
 let near = new Set, order = [], kind = null, onlyNear = true, shown = 10;
 

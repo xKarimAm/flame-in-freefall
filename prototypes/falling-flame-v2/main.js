@@ -10,7 +10,7 @@ import { makeDots, CX, CY } from './js/dots.js';
 import { air } from './js/air.js';
 import { baked, wear, light, glb, hdr, earth, stars, clampLight, scales } from './js/world.js';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 761, K = 4; // K: scene units per metre indoors
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 761 || innerWidth / innerHeight <= .9, K = 4; // K: scene units per metre indoors
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), powerPreference: 'high-performance' }); }
 catch { air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
@@ -22,7 +22,7 @@ const EARTH = 0, APOLLO = 1, ORBIT = 2, RACK = 3, GLOVE = 4, CYGNUS = 5, FIELD =
 const S = Array.from({ length: 8 }, () => ({ x: 0, y: 0, z: 17, lx: 0, ly: 0, lz: 0, fov: 32, side: 1, aim: 0, fs: 1, fg: 1, w0: 0, w1: 0, w2: 0, w3: 0, lid: 1, r0: 0, r1: 0, r3: 0, field: 0, chart: 0, live: 0, hull: 1, iss: 0, off: 0, ring: 1, sun: 0, dark: 0, last: 0 }));
 
 /* ---------- flame, its light, tests ---------- */
-const flame = makeFlame(small ? 44 : 84); scene.add(flame.mesh);
+const flame = makeFlame(small ? 64 : 84); scene.add(flame.mesh);
 const lamp = new THREE.PointLight(0xffa050, 40, 0, 2); scene.add(lamp);
 const dots = makeDots(window.TESTS); scene.add(dots.mesh);
 const gold = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf0e24a).multiplyScalar(1.6), transparent: true, depthTest: false }), mark = new THREE.Group(); // the ring is the rule itself: 25 kPa wide, 5 oxygen points high
@@ -71,10 +71,10 @@ const stay = (k, first, final, from, to, len = .56) => { Object.assign(S[k], fro
 const go = (k, v, at, duration, ease) => tl.to(S[k], ease ? { ...v, duration, ease } : { ...v, duration }, at), leave = (k, final, v) => go(k, { x: 0, y: 0, ly: 0, ...v }, final + .28, .42);
 stay(EARTH, 0, 1, { y: .75, ly: .75, z: 17, fs: 1.32, w0: 1, sun: .3 }); go(EARTH, { z: 20, y: .4, ly: .4 }, .4, .6); go(EARTH, { r0: 1, r1: 1, r3: 1 }, .5, .6, 'none'); leave(EARTH, 1, { z: 27.5, r0: 0, r1: 0, r3: 0 });
 stay(APOLLO, 2, 2, { z: 13, fs: .62, fg: 1.1, w0: 1 }, { x: 2.6, y: .4, z: 21, ly: -.3 }); leave(APOLLO, 2, { z: 11 });
-stay(ORBIT, 3, 4, { z: 18, fs: 1, w0: 1, sun: 3.2 }, { y: .5, z: 15, fs: 1.45 }); go(ORBIT, { w0: 0, w1: 1 }, 2.72, .34); go(ORBIT, { iss: 1 }, 2.5, 1.15, 'none'); go(ORBIT, { off: 1, y: 0, z: 12.5, sun: 1.6 }, 3.4, .56); leave(ORBIT, 4, { z: 14.5 });
+stay(ORBIT, 3, 4, { z: 18, fs: 1, w0: 1, sun: 3.2 }, { y: .5, z: 15, fs: 1.45 }); go(ORBIT, { w0: 0, w1: 1 }, 2.68, .27); go(ORBIT, { iss: 1 }, 2.5, 1.15, 'none'); go(ORBIT, { off: 1, y: 0, z: 12.5, sun: 1.6 }, 3.4, .56); leave(ORBIT, 4, { z: 14.5 });
 stay(RACK, 5, 5, { z: 3.9, fs: .39, w1: 1 }, { x: .5, y: .35, z: 9 }); go(RACK, { r0: 1 }, 4.94, .46, 'none'); leave(RACK, 5, { z: 5 });
-stay(GLOVE, 6, 6, { z: 5.4, fs: .42, w1: 1, lid: 0 }, { x: .5, y: .35, z: 7.2 }); go(GLOVE, { w1: 0, w2: 1 }, 5.68, .34); go(GLOVE, { r1: 1 }, 5.92, .42, 'none'); leave(GLOVE, 6, { z: 4.6 });
-stay(CYGNUS, 7, 7, { z: 7.2, fs: .66, w2: 1, sun: 2.6, r0: 1, r1: 1 }, { x: 5.5, y: 1.8, z: 23 }); go(CYGNUS, { w2: 0, w3: 1 }, 6.68, .34); go(CYGNUS, { r3: 1 }, 7, .32, 'none');
+stay(GLOVE, 6, 6, { z: 5.4, fs: .42, w1: 1, lid: 0 }, { x: .5, y: .35, z: 7.2 }); go(GLOVE, { w1: 0, w2: 1 }, 5.68, .27); go(GLOVE, { r1: 1 }, 5.92, .42, 'none'); leave(GLOVE, 6, { z: 4.6 });
+stay(CYGNUS, 7, 7, { z: 7.2, fs: .66, w2: 1, sun: 2.6, r0: 1, r1: 1 }, { x: 5.5, y: 1.8, z: 23 }); go(CYGNUS, { w2: 0, w3: 1 }, 6.68, .27); go(CYGNUS, { r3: 1 }, 7, .32, 'none');
 stay(FIELD, 8, 9, { x: 5.5, y: 1.8, z: 23, fg: 0, r0: 1, r1: 1, r3: 1 }); for (const k of [CYGNUS, FIELD]) { go(k, { x: 0, y: 2.6, z: 21, side: .62 }, 7.36, .62); go(k, { field: 1 }, 7.36, .66); }
 // the lights go out: first every test without a full air record, then all but the ones near Moon-base air
 go(FIELD, { dark: 1 }, 7.98, .3, 'none'); go(FIELD, { chart: 1, side: 1, x: 0, y: 0, z: 21 }, 8.42, .5); go(FIELD, { live: 1 }, 8.84, .16); go(FIELD, { last: 1 }, 9.16, .24, 'none'); go(FIELD, { aim: 1, z: 7 }, 9.32, .42);
@@ -83,11 +83,11 @@ const where = t => { let i = 0; while (i < spans.length - 1 && t >= spans[i].end
 
 /* ---------- live control and labels ---------- */
 const kpa = document.getElementById('kpa'), o2 = document.getElementById('o2'); air(dots, still);
-const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, small ? 5 : 1]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y]) => { const e = document.createElement('span'); e.textContent = t; e.className = ''; axes.append(e); return { e, x, y }; }); for (const [t, x, y] of [['Oxygen', -14, 108], ['Pressure', small ? 312 : 345, small ? -8 : 1]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y }); }
+const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, small ? 5 : 1]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y]) => { const e = document.createElement('span'); e.textContent = t; e.className = ''; axes.append(e); return { e, x, y }; }); for (const [t, x, y] of [['Oxygen', -14, 108], ['Pressure', 312, small ? -8 : -5]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y }); }
 const v3 = new THREE.Vector3(), copies = [...document.querySelectorAll('.copy')], ptr = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; } });
 let W, H, phone, clock = 0; const heart = new THREE.Vector2(.5, .5), h3 = new THREE.Vector3();
-function size() { W = innerWidth; H = innerHeight; phone = W < 761; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? 2.35 : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
+function size() { W = innerWidth; H = innerHeight; phone = W < 761 || W / H <= .9; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (H < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
 addEventListener('resize', size); size();
 
 const GOLD = new THREE.Color(1, .47, .15), BLUE = new THREE.Color(.16, .42, 1), col = new THREE.Color(), SUN = { [EARTH]: [-6, 9, 8], [APOLLO]: [-10, 7, -4], [ORBIT]: [-.62, .30, .42], [CYGNUS]: [-.62, .48, .62], [FIELD]: [1, .1, -.5], [MOON]: [-20, 5, 4] };
