@@ -6,7 +6,8 @@
   <changed-since-approval note="Karim sees these at the morning check">
     <change>The scenes are Blender models with baked light and NASA's own station and terrain, instead of drawings in code. F4 ports them from prototypes/falling-flame-v2.</change>
     <change>The 260 KB and 60 draw call limits are gone. Karim accepts a heavier page. The draft downloads about 19 MB.</change>
-    <change>The story counts down 1,883, 986, 42, 0. Screen 4 counts the 251 solid tests instead of all 720. Screen 7 counts the tests within distance 1 instead of naming ten.</change>
+    <change>The story counts down 1,883, 986, 42, 0. Screen 6 counts the 250 solid tests instead of all 720. Screen 9 counts the tests within distance 1 instead of naming ten.</change>
+    <change>Eleven screens instead of nine. The opening says why the tests exist, screen 1 introduces the data, and screen 4 shows one real test. The data screen explains its map and its words. Both places are drawn during a scene change.</change>
     <change>No captions or photographs beside the scenes. Sources are behind the numbers and on the data screen.</change>
     <change>data.html has a new first screen, built in the draft. Which parts of the old dashboard stay in version 1 is a question for Karim.</change>
   </changed-since-approval>
@@ -69,7 +70,7 @@
     </task>
     <task id="F6" owner="coder B" folder="web/src/fall/index.ts, web/index.html" depends="F4 F5">
       <do>Join the page and the scene. The words appear first and three.js loads after them.</do>
-      <done>The nine screens match the pose table at 1440, 768 and 390. Following "Open the data" from the sliders opens the dashboard with the same air.</done>
+      <done>The eleven screens match the pose table at 1440, 768 and 390. Following "Open the data" from the sliders opens the dashboard with the same air.</done>
     </task>
     <task id="F7" owner="coder C" folder="web/src/styles/, web/src/dash/dash.css, web/src/ui/*.css" depends="F6">
       <do>Restyle the dashboard and the 19 experiment stories to match, using the app-screen rules in taste-skill.</do>

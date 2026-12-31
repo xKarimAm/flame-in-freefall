@@ -5,7 +5,7 @@ Firebreak is static files. There is no server, no account and no tracking code. 
 ## From NASA to one table
 
 1. `data/psi-snapshot/` holds the public PSI files as they were on 2026-11-14.
-2. `pipeline/` reads each file, converts oxygen to percent and pressure to kPa, and writes `data/build/tests.json`. Each row keeps its file, row and link. A cell that cannot be read becomes `null` with a note.
+2. `pipeline/` reads each file, converts oxygen to percent and pressure to kPa, and writes `data/build/tests.json`. Each row keeps its file, row and link. A cell that cannot be read becomes `null`, in most cases with a note.
 3. `contracts/` holds the JSON Schema for every built file. The tests check the built data against it.
 4. `prototypes/falling-flame-v2/build-data.py` makes the small `data.js` that the draft loads. It stops if a count used in the story has changed.
 
@@ -13,8 +13,8 @@ Firebreak is static files. There is no server, no account and no tracking code. 
 
 | File | What it does |
 |---|---|
-| `index.html` | The words. Nine sections, one finding each. The page reads without the 3D. |
-| `main.js` | Owns the scroll. One timeline moves one state object, and time 0 to 8 is the section number. Places are swapped while the screen is dark. |
+| `index.html` | The words. Eleven sections, one finding each. The page reads without the 3D. |
+| `main.js` | Owns the scroll. One timeline moves one pose per place, and time 0 to 10 is the section number. Between two places both are drawn, and the new one spreads outward from the flame. Every place is prepared unseen as soon as it has loaded. |
 | `js/flame.js` | The flame, drawn as a volume by stepping along each ray. Four weights blend a teardrop, a ball, a sleeve around a rod and a flat front. |
 | `js/world.js` | Loads the models and mixes their baked light. Also the Earth and the stars. |
 | `js/dots.js` | 1,883 instanced flames, one per record. |
@@ -50,5 +50,6 @@ One trap: three.js reuses a compiled shader for materials whose patch function h
 | `node check.mjs` | No page errors, counts are right at every scroll position, sliders work from the keyboard, data links carry the chosen air |
 | `node drive.mjs <prefix>` | The nearest test matches a separate count, and prints the frame time |
 | `node edge.mjs` | No 3D, a slow card, reduced motion, broken link values, search |
+| `node smooth.mjs` | Scrolls the story at reading speed and lists every pause over 40 ms and the brightness along the way |
 
-They need the page on port 4200 and the browser helper from the taste-skill plugin.
+They need the page on port 4200, or another address in `SITE`, and the browser helper from the taste-skill plugin.

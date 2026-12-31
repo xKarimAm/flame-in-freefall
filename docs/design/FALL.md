@@ -20,23 +20,31 @@ The flame is the main light in every room. The Moon room is dark because no test
 - **Look:** a new identity for the portfolio. Colour keeps its meaning, every number keeps its source, and no NASA logos appear.
 - **Skills:** pstack, the GSAP skills and the three.js skills. No Matt Pocock skills.
 
-## The nine screens
+## The eleven screens
+
+Karim, 03:33: "try to explain what the use of this project is and what data is being used", and "normal people" should "get an idea about what this data is, what it looks like, what they are looking at, and how to understand it better". So the opening says why the tests exist, two new screens (1 and 4) explain the data, and every screen has a plain sentence or two that builds on the one before.
 
 Each screen makes one finding. Amber means cloth, plastic or wax. Blue means gas or droplets.
 
 | # | Words | What the picture does | Source |
 |---|---|---|---|
-| 0 | Fire with no way up. 1,883 test records | A candle flame, alone | `tests.json` |
-| 1 | 100% oxygen. Apollo 1, 1967 | The flame glows behind closed windows | sma.nasa.gov, Apollo 1 |
-| 2 | Now let go of gravity | The flame turns round and blue as the station passes | GRC-1998-C-00485 |
-| 3 | 1,029 in the combustion rack. Up to 85% oxygen | The lid opens and blue flames fill the room | PSI-69, 68, 39, 159, 10 |
-| 4 | 251 in the glovebox. At most 22.2% oxygen | The flame wraps a rod and amber flames appear | PSI-25, PSI-26 |
-| 5 | 17 from an empty cargo ship | The hull opens. A flat flame crosses a sheet. Four airflow checks are grey | PSI-98, 99, 100 |
-| 6 | 986 recorded their air | Every test hangs over the Earth. The 897 without a full record go out, all the amber ones among them | `tests.json` |
-| 7 | 42 near this air | The rest form a chart. All go out except those inside the ring. The visitor can move the ring | `contracts/DISTANCE.md` |
-| 8 | 0 in Moon gravity | A lit Moon base and an empty ring | `tests.json`, NTRS 20260002050 |
+| 0 | Fire with no way up. Why NASA lights fires in space | A candle flame, alone | NTRS 20180005168 |
+| 1 | 1,883 test records, one light each. What the colours mean | Every test appears around the flame | `tests.json` |
+| 2 | 100% oxygen. Apollo 1, 1967 | The flame glows behind closed windows | sma.nasa.gov, Apollo 1 |
+| 3 | Now let go of gravity | The flame turns round and blue as the station passes | GRC-1998-C-00485 |
+| 4 | This is one test: a drop of methanol, 21% oxygen, 101 kPa, 19.5 seconds | The round flame alone, its four values around it | PSI-69#202 |
+| 5 | 1,029 in the combustion rack | The lid opens and blue flames fill the room | PSI-69, 68, 39, 159, 10 |
+| 6 | 250 in the glovebox. Highest starting oxygen listed 22.2% | The flame wraps a rod and amber flames appear | PSI-25, PSI-26 |
+| 7 | 17 on cargo ships leaving the station: 13 burn tests, 4 airflow checks | The hull opens. A flat flame crosses a sheet. Four airflow checks are grey | PSI-98, 99, 100 |
+| 8 | 986 list their full air | Every test hangs over the Earth. The 897 without a full record go out, all the amber ones among them | `tests.json` |
+| 9 | 42 near this air. How to read the chart | The rest form a chart. All go out except those inside the ring. The visitor can move the ring | `contracts/DISTANCE.md` |
+| 10 | 0 in Moon gravity | A lit Moon base and an empty ring | `tests.json`, NTRS 20260002050 |
 
-The glovebox also ran 469 gas tests (PSI-107). They are in the data and in the crowd on screen 6, and screen 4 counts only the solids.
+The glovebox also ran 469 gas tests (PSI-107). They are in the data and in the crowd on screen 8, and screen 6 counts only the solids. The solid tables hold one entry that is not a test, "SOOT Cleaning" (PSI-26#66). It is counted with the four airflow checks and drawn grey.
+
+### From place to place
+
+Leaving a place means moving into its flame. Arriving means backing out of the same flame, at the same size and spot. During the change both places are drawn and the new one spreads outward from the flame, so the screen never goes black. Every place is prepared before the reader reaches it. On a steady scroll the longest pause fell from 850 ms to 50 ms (`smooth.mjs`).
 
 The spacecraft are models built in Blender from NASA photographs. The space station and the Moon's mountains are NASA's own files. `assets/SOURCES.md` in the draft lists them all.
 
@@ -45,7 +53,7 @@ The spacecraft are models built in Blender from NASA photographs. The space stat
 - **Ground** `#07080c`, **ink** `#f3f5f8`, **secondary** `#b4bac6`.
 - **Gold** means fire on Earth. **Blue** means a flame in freefall, and gas or droplets among the small flames. **Amber** `#ffb35c` means cloth, plastic or wax. **Grey** means smoke or an airflow check. **Yellow** `#f0e24a` means the Moon or the visitor's own choice, and is the only button colour.
 - **Type:** Barlow Condensed 700 in capitals for headlines and counts, Barlow for text. Headlines stay within two lines at every width.
-- No captions, source lines or second labels in the story. The big number is the link to its source. The full list of sources is on the data screen.
+- No captions, source lines or second labels in the story. Plain sentences that help a newcomer are welcome. The big number is the link to its source. The full list of sources is on the data screen.
 - No small labels above headings, thin rules, page gradients, monospace or index numbers. The flame's glow is the subject and the one exception to "no glows".
 - The wordmark is plain text. The old mark is a teardrop, which is the wrong shape for freefall. The new favicon is the round blue flame.
 
@@ -56,6 +64,8 @@ Copy is short and plain, and describes the tests in the past tense. These rules 
 - Say that the tests ran in the glovebox. Do not name its module, because it moved between Destiny and Columbus.
 - Say "For long Moon stays NASA is targeting air with 34% oxygen" (NTRS 20260002050, July 2026). The paper calls this "one solution", and its abstract recommends other air for early landings, so never call 34% settled.
 - Do not print one burn time for Saffire-I or Saffire-III. NASA's own slides disagree (400 or 420 seconds, 320 or 300 seconds).
+- Oxygen above 40% comes only from inverse flames (PSI-10 and PSI-159), where the burner feeds oxygen into fuel gas. Never call it the air in the chamber. 263 of the 986 and 11 of the 42 are of this kind.
+- Say that NASA's tables "list no pressure" for solids. Never say it was not recorded: Saffire measured it, and BASS-II ran at 1 atm (NTRS 20150008962).
 - Say "test records", not "fires", for the total. PSI-98 rows 3 and 4 and PSI-99 rows 10 and 11 recorded airflow only, and the 117 smoke tests heated a sample without a flame.
 - Do not print a launch date for FM2, the first fire test on the Moon. NASA's December 2026 slides give none. `data/curated/moon.json` still says "planned late 2026" and must be corrected.
 
@@ -92,7 +102,7 @@ export const SECTIONS: readonly Section[];
 
 // web/src/fall/pose.ts: the only place that maps scroll to the scene. No DOM and no WebGL, so it runs in vitest.
 export interface Pose { y: number; shape: number; dist: number; field: number; chart: number; live: number /* and so on */ }
-export function buildFall(pose: Pose): gsap.core.Timeline;	// time 0..8 is the section index
+export function buildFall(poses: Record<PlaceName, Pose>): gsap.core.Timeline;	// time 0..10 is the section index; one pose per place, so two places can be drawn at once
 
 // web/src/fall/layout.ts: test rows to instance positions, pure
 export function layoutTests(tests: TestRun[], placeOf: (id: string) => PlaceId | null): TestAttributes;
@@ -125,7 +135,7 @@ Today the dashboard is the Analyst mode of the story page, and it reads the acti
 - **Reduced motion.** Scenes change with the scroll position and nothing moves by itself.
 - **No WebGL.** All words, counts, photographs, sources and the slider answer still work.
 - **Keyboard and screen reader.** The canvas is hidden from assistive technology. Each section is a heading and text. Sliders are native inputs and the answer is announced.
-- **Phone.** Its own layout at 390 px: scene above, words below, chart above the sliders.
+- **Phone and portrait tablet.** Their own layout: scene above, words below, chart above the sliders.
 
 ## What draft 2 showed
 

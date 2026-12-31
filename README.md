@@ -4,7 +4,7 @@
 
 # Firebreak
 
-**NASA has 1,883 records of fire tests in weightlessness. None ran in Moon gravity.**
+**A fire in a spacecraft leaves the crew almost nowhere to run. NASA has lit small fires in space for years. This page shows what 1,883 of its test records can tell us about a Moon base, and what they can't.**
 
 [![CI](https://github.com/xKarimAm/flame-in-freefall/actions/workflows/ci.yml/badge.svg)](https://github.com/xKarimAm/flame-in-freefall/actions/workflows/ci.yml)
 [![Data: NASA PSI](https://img.shields.io/badge/data-NASA_PSI-0b3d91?style=flat-square)](https://psi.nasa.gov)
@@ -22,22 +22,22 @@
 
 ## The story in the data
 
-You scroll, and a flame falls through the places where NASA burned things. Every small flame is one test record. Blue is gas or droplets of fuel. Amber is cloth, plastic or wax, the things a Moon base is full of.
+You scroll, and a flame falls through the places where NASA burned things. Every small light is one test record. Blue tests used gas or drops of liquid fuel. Amber tests used cloth, plastic or wax. The page starts with why the tests exist, shows one real test up close, and then lets the lights go out one question at a time.
 
 | | |
 |---|---|
-| <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack. They cover gas and droplets of fuel, in up to 85% oxygen. |
-| <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **251** cover cloth, plastic and wax in the glovebox. The highest oxygen on record there is 22.2%. |
-| <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **986** recorded both oxygen and pressure, and no solid is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
+| <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack, a sealed chamber where NASA sets the oxygen and the pressure. The fuel was always a gas or drops of liquid. |
+| <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **250** tested cloth, plastic and wax in the glovebox. The highest starting oxygen listed is 22.2%, close to the air you breathe. |
+| <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **986** list both oxygen and pressure as one number each, and no test of cloth, plastic or wax is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
 | <img src="docs/assets/moon.jpg" alt="A lit Moon base with an empty dashed ring where a flame would be"> | **0** ran in Moon gravity. |
 
-"Near" has one fixed meaning: within a distance of 1, where 5 points of oxygen count the same as 25 kPa ([`contracts/DISTANCE.md`](contracts/DISTANCE.md)). It says what was tested. It does not predict what would burn.
+"Near" has one fixed meaning: within a distance of 1, where 5 points of oxygen count the same as 25 kPa ([`contracts/DISTANCE.md`](contracts/DISTANCE.md)). It says what was tested. It does not predict what would burn. In 11 of the 42 tests the oxygen flowed out of the burner into a chamber of fuel gas, so there the number describes the flow and not the surrounding air. The data screen marks them.
 
 ## Ask your own question
 
-<img src="docs/assets/data-screen.jpg" alt="The data screen: sliders for pressure and oxygen, 42 tests near the chosen air, and a map of every test. Amber dots for solids sit outside the map because their pressure was never recorded." width="100%">
+<img src="docs/assets/data-screen.jpg" alt="The data screen: sliders for pressure and oxygen, 42 tests near the chosen air, and a map of the tests that list an oxygen level. Amber dots stand in a column on the left because NASA's tables list no pressure for them." width="100%">
 
-Set a pressure and an oxygen level, or drag on the map. The page counts the tests near that air, lists them, and links each one to its investigation at NASA. The amber column on the left holds the solid fuels: their pressure was not recorded, so they cannot be placed on the map.
+Set a pressure and an oxygen level, or drag on the map. The page counts the tests near that air, lists them, and links each one to its investigation at NASA. Below the map, the page explains how to read it and what each word means. The amber column on the left holds cloth, plastic and wax. NASA's tables list no pressure for them, so they cannot be placed.
 
 ## Run it
 
@@ -95,7 +95,8 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 ## Can I trust the numbers?
 
 - Every test row keeps its source file, row number and NASA link.
-- A value that is missing or cannot be read is shown as "Not recorded". It is never guessed.
+- A value that NASA's table leaves out is shown as "Not listed". A range or a note is shown as NASA wrote it. Nothing is guessed.
+- A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
 - CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the live site. The draft has its own browser checks: `check.mjs`, `drive.mjs` and `edge.mjs`.
 
@@ -104,7 +105,7 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 - The draft is not deployed and has not been tried on a real phone, a slow graphics card, Firefox, Safari or a screen reader. A slow card was only simulated.
 - The first visit downloads about 19 MB, most of it 3D models and light.
 - The draft is in English only. The live site has English, Spanish and Hindi.
-- Saffire VI burned cloth and plastic close to Moon-base air. NASA published it in a paper and not in this archive, so it is not in the counts. The data screen marks it.
+- Saffire VI burned cloth and plastic close to Moon-base air. NASA published it in a paper, and we found no table for it in the archive, so it is not in the counts. The data screen marks it.
 
 ## Sources and credits
 
