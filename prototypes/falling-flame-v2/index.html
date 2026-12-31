@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Firebreak: fire with no way up (prototype)</title>
+<meta name="description" content="A guided fall through NASA’s fire tests in weightlessness, and where they stop short of a Moon base.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23b0628c' stroke='%234c8dff' stroke-width='6'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -35,9 +36,11 @@ header a{text-decoration:none;font-weight:500}
 .live output{font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--moon);cursor:grab}
 #answer{min-height:1.5em}#near{font-size:clamp(5rem,12vw,12rem)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;width:100%}.facts dt{color:var(--soft)}.facts dd{margin:0;font:700 clamp(1.75rem,3vw,3rem)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+@media(min-width:761px){.facts{position:absolute;left:69%;top:50%;width:56vw;transform:translate(-50%,-50%);height:min(54svh,40vw);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0}.facts div{align-self:start}.facts div:nth-child(odd){margin-left:-3.5vw}.facts div:nth-child(n+3){align-self:end}.facts div:nth-child(even){justify-self:end;min-width:min(11vw,9em)}.facts dd{white-space:nowrap}}
 #axes{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;font-size:.875rem;color:var(--soft)}
 #axes span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
-#axes .lf{transform:translate(0,-50%)}
+#axes b{position:absolute;transform:translate(-50%,-50%);font-weight:500;color:var(--ink);white-space:nowrap}#axes .lf{transform:translate(0,-50%)}
 #axes .mk{background:var(--ground);padding:0 6px;color:var(--moon);font-weight:500;transform:translate(16px,-50%)}
 @media(max-width:760px){
  .copy{gap:14px;padding-bottom:28px} p{max-width:none} .count{font-size:34vw} h1{font-size:19vw}
@@ -51,17 +54,17 @@ input[type=range]{width:100%;height:32px;accent-color:var(--moon);cursor:grab}
 <header><a class="brand" href="#top">Firebreak</a><a data-data href="data.html">Open the data</a></header>
 <div id="axes" aria-hidden="true"></div>
 <main id="top">
-<section><div class="copy"><h1>Fire with no way up</h1><p>NASA holds 1,883 test records of fire in weightlessness. Watch how many can tell us about the Moon.</p></div></section>
-<section><div class="copy"><h2>One light is one test</h2><p>PLACEHOLDER about</p></div></section>
-<section><div class="copy"><a class="count" href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">100%</a><h2>oxygen. Apollo 1, 1967</h2><p>The cabin burned on the ground. Three astronauts died.</p></div></section>
-<section><div class="copy"><h2>Now let go of gravity</h2><p>Nothing rises. The flame turns round and blue.</p></div></section>
-<section><div class="copy"><h2>This is one test</h2><p>PLACEHOLDER onetest</p></div></section>
-<section><div class="copy"><a class="count" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">1,029</a><h2>in the combustion rack</h2><p>Gas and droplets of fuel, in up to 85% oxygen.</p></div></section>
-<section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-25">251</a><h2>in the glovebox</h2><p>Cloth, plastic and wax. The highest oxygen on record is 22.2%.</p></div></section>
-<section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-98">17</a><h2>from an empty cargo ship</h2><p>Large samples, burned with nobody on board.</p></div></section>
-<section><div class="copy"><a class="count" data-data href="data.html">986</a><h2>recorded their air</h2><p>Oxygen and pressure, both. Every cloth and plastic test goes dark.</p></div></section>
-<section><div class="copy"><a class="count" id="near" data-data href="data.html" aria-live="polite"></a><h2>near this air</h2><p id="answer" aria-live="polite"></p><div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"><div class="row"><button class="btn" data-p="56.5" data-o="34">Moon-base air</button><button class="btn quiet" data-p="101.5" data-o="21">Station air</button></div></div></div></section>
-<section><div class="copy"><div class="count">0</div><h2>in Moon gravity</h2><p>NASA is targeting 34% oxygen for long stays. Nothing in this archive burned there.</p><div class="row"><a class="btn" data-data href="data.html">Open the data</a><a class="btn quiet" href="data.html#sources">Sources</a></div></div></section>
+<section><div class="copy"><h1>Fire with no way up</h1><p>On Earth, hot air rises and pulls a flame upward. In orbit it can’t. Firebreak maps the small fires NASA has lit up there, and shows where that knowledge runs out for a base on the Moon.</p></div></section>
+<section><div class="copy"><a class="count" href="https://psi.nasa.gov">1,883</a><h2>test records, one light each</h2><p>NASA keeps them in a free public library. Blue tests used gas or drops of liquid fuel. Amber tests used cloth, plastic or wax. Grey ones are mostly smoke tests.</p></div></section>
+<section><div class="copy"><a class="count" href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">100%</a><h2>oxygen. Apollo 1, 1967</h2><p>The air around you is 21% oxygen. This cabin held pure oxygen for a test on the ground. Fire killed all three astronauts. More oxygen helps things burn.</p></div></section>
+<section><div class="copy"><h2>Now let go of gravity</h2><p>You are beside the space station. Hot air no longer rises, so nothing stretches the flame. Oxygen drifts in from every side, and a small flame often turns round and blue.</p></div></section>
+<section><div class="copy"><dl class="facts"><div><dt>What burned</dt><dd>A drop of methanol</dd></div><div><dt>Oxygen in the air</dt><dd>21%</dd></div><div><dt>Air pressure</dt><dd>101 kPa</dd></div><div><dt>Burned for</dt><dd>19.5 seconds</dd></div></dl><h2>This is one test</h2><p>A drop 3.3 mm wide, lit on the station on <a href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">24 August 2011</a>, in air like yours. Every light is a row of measurements like this one, and many rows have gaps.</p></div></section>
+<section><div class="copy"><a class="count" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">1,029</a><h2>in the combustion rack</h2><p>A sealed chamber on the station, where NASA sets the oxygen and the pressure. The fuel here was always a gas or drops of liquid.</p></div></section>
+<section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-25">250</a><h2>in the glovebox</h2><p>Small pieces of cloth, plastic and wax, closer to the things people live with. The highest starting oxygen listed is 22.2%, near the air you breathe.</p></div></section>
+<section><div class="copy"><a class="count warm" href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-98">17</a><h2>on cargo ships leaving the station</h2><p>With nobody on board, NASA could burn bigger pieces, up to 94 cm long. Thirteen are burn tests. Four are checks of the airflow.</p></div></section>
+<section><div class="copy"><a class="count" data-data href="data.html">986</a><h2>list their full air</h2><p>To compare a test with a place you need two numbers: how much oxygen, and how hard the air presses. Watch the lights without both go out. Every amber one goes.</p></div></section>
+<section><div class="copy"><a class="count" id="near" data-data href="data.html" aria-live="polite"></a><h2>near this air</h2><p>Up is more oxygen. Right is more pressure. The ring starts at the air NASA is targeting for long Moon stays. Move it.</p><p id="answer" aria-live="polite"></p><div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"><div class="row"><button class="btn" data-p="56.5" data-o="34">Moon-base air</button><button class="btn quiet" data-p="101.5" data-o="21">Station air</button></div></div></div></section>
+<section><div class="copy"><div class="count">0</div><h2>in Moon gravity</h2><p>The Moon pulls about one sixth as hard as Earth, so hot air there would rise slowly. No test in this archive ran in that pull. NASA <a href="https://ntrs.nasa.gov/citations/20260000646">plans to burn four samples there</a>.</p><div class="row"><a class="btn" data-data href="data.html">Open the data</a><a class="btn quiet" href="data.html#sources">Sources</a></div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>

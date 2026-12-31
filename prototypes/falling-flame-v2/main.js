@@ -83,7 +83,7 @@ const where = t => { let i = 0; while (i < spans.length - 1 && t >= spans[i].end
 
 /* ---------- live control and labels ---------- */
 const kpa = document.getElementById('kpa'), o2 = document.getElementById('o2'); air(dots, still);
-const axes = document.getElementById('axes'), labels = [...(small ? [100, 200, 300] : [100, 200, 300]).map(v => [v + ' kPa', v, small ? 5 : 1]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y]) => { const e = document.createElement('span'); e.textContent = t; e.className = ''; axes.append(e); return { e, x, y }; });
+const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, small ? 5 : 1]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y]) => { const e = document.createElement('span'); e.textContent = t; e.className = ''; axes.append(e); return { e, x, y }; }); for (const [t, x, y] of [['Oxygen', -14, 108], ['Pressure', small ? 312 : 345, small ? -8 : 1]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y }); }
 const v3 = new THREE.Vector3(), copies = [...document.querySelectorAll('.copy')], ptr = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; } });
 let W, H, phone, clock = 0; const heart = new THREE.Vector2(.5, .5), h3 = new THREE.Vector3();

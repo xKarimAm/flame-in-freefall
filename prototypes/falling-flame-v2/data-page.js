@@ -1,8 +1,8 @@
 // The data screen: one air, the tests near it, and every test behind it.
 import { nearest } from './js/air.js';
 const $ = i => document.getElementById(i), T = window.TESTS, kpa = $('kpa'), o2 = $('o2'), q = new URLSearchParams(location.search);
-const KIND = [['Gas', '--gas'], ['Droplets', '--gas'], ['Cloth, plastic', '--solid'], ['Smoke', '--soft']];
-const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out', 'flow-terminated': 'Fuel flow stopped', disruption: 'Droplet broke up', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'Did not light' };
+const KIND = [['Gas', '--gas'], ['Droplets', '--gas'], ['Cloth, plastic, wax', '--solid'], ['Smoke', '--soft'], ['Checks', '--soft']];
+const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out', 'flow-terminated': 'Flow was shut off', disruption: 'Droplet was disrupted', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'Did not light' };
 for (const [k, el] of [['kpa', kpa], ['o2', o2]]) { const v = parseFloat(q.get(k)); if (Number.isFinite(v)) el.value = Math.min(+el.max, Math.max(+el.min, v)); }
 let near = new Set, order = [], kind = null, onlyNear = true, shown = 10;
 
@@ -19,7 +19,7 @@ function draw() {
   dots = []; const pile = {};
   for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
     if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row], step = strip > 60 ? 9 : 6; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step; } else x = X(r[1]);
-    const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[2]}% oxygen, ${r[1] === null ? 'pressure not recorded' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid }); }
+    const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[2]}% oxygen, ${r[1] === null ? 'no pressure listed' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid }); }
   for (const [n, p, o] of window.PAPER.points) el('title', {}, el('circle', { cx: X(p), cy: Y(o), r: 5, fill: 'none', stroke: 'var(--solid)', 'stroke-width': 2 }), `${n}, ${o}% oxygen, ${p} kPa, from a paper`);
   ring = el('ellipse', { fill: 'none', stroke: 'var(--moon)', 'stroke-width': 2.5 }); cross = el('circle', { r: 4, fill: 'var(--moon)' }); paint();
 }
@@ -33,21 +33,21 @@ map.onpointerdown = e => { if (e.pointerType === 'touch') { drag(e); return; } m
 /* ---------- the chosen air ---------- */
 function pick() {
   const p = +kpa.value, o = +o2.value; $('kpaO').textContent = p.toFixed(1) + ' kPa'; $('o2O').textContent = o.toFixed(1) + '%';
-  const all = nearest(T, p, o, T.length), top = all.filter(x => x.d <= 1); near = new Set(top.map(x => x.i)); order = all.map(x => x.i); $('n').textContent = top.length;
-  $('kinds').replaceChildren(...KIND.slice(0, 3).map(([name, c], k) => { const n = top.filter(x => x.r[7] === k).length, d = document.createElement('div'), i = document.createElement('i'); d.className = 'kind'; d.style.setProperty('--c', `var(${c})`); d.append(`${n} ${k === 0 ? 'gas' : k === 1 ? (n === 1 ? 'droplet' : 'droplets') : 'solid'}`, i); const show = Math.min(n, 120); for (let j = 0; j < (show || 1); j++) { const b = document.createElement('b'); if (!n) b.className = 'none'; i.append(b); } return d; }));
-  map.setAttribute('aria-label', `Oxygen against pressure for 986 tests. ${top.length} are near ${p} kilopascals and ${o} percent oxygen. Tests of cloth and plastic have no recorded pressure; their highest oxygen is 22.2 percent.`);
+  const all = nearest(T, p, o, T.length), top = all.filter(x => x.d <= 1); near = new Set(top.map(x => x.i)); order = all.map(x => x.i); $('n').textContent = top.length; const jet = top.filter(x => x.r[10]).length; $('jet').textContent = jet ? `In ${jet} of them the oxygen came out of the burner, into fuel gas.` : '';
+  $('kinds').replaceChildren(...KIND.slice(0, 3).map(([name, c], k) => { const n = top.filter(x => x.r[7] === k).length, d = document.createElement('div'), i = document.createElement('i'); d.className = 'kind'; d.style.setProperty('--c', `var(${c})`); d.append(`${n} ${k === 0 ? 'gas' : k === 1 ? (n === 1 ? 'droplet' : 'droplets') : 'cloth, plastic, wax'}`, i); const show = Math.min(n, 120); for (let j = 0; j < (show || 1); j++) { const b = document.createElement('b'); if (!n) b.className = 'none'; i.append(b); } return d; }));
+  map.setAttribute('aria-label', `Oxygen against pressure for 986 tests. ${top.length} are near ${p} kilopascals and ${o} percent oxygen. NASA's tables list no pressure for tests of cloth, plastic and wax; their highest starting oxygen is 22.2 percent.`);
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
   history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); if (ring) paint(); shown = 10; list();
 }
 kpa.oninput = o2.oninput = pick; document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
 
 /* ---------- every test ---------- */
-const nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not recorded'; return s; };
+const nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };
 function list() {
   const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!onlyNear || f || kind !== null || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''}`.toLowerCase().includes(f)));
   $('rows').replaceChildren(...ids.slice(0, shown).map(i => { const r = T[i], tr = document.createElement('tr'); tr.style.setProperty('--c', near.has(i) ? 'var(--moon)' : `var(${KIND[r[7]][1]})`); const a = document.createElement('a'); a.href = r[6]; a.textContent = r[3];
-    for (const [v, c] of [[a], [r[4]], [r[2] === null ? null : r[2].toFixed(1) + '%', 'r'], [r[1] === null ? null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? null : r[9] + ' s', 'r']]) { const td = document.createElement('td'); if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
-  $('more').hidden = ids.length <= shown; if (!ids.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = f ? 'No test matches.' : 'No test burned near this air.'; tr.append(td); $('rows').append(tr); }
+    for (const [v, c] of [[a], [r[4]], [r[2] === null ? r[11] || null : r[2].toFixed(1) + '%' + (r[10] ? ' in the jet' : ''), 'r'], [r[1] === null ? r[12] || null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? r[13] || null : r[9] + ' s', 'r']]) { const td = document.createElement('td'); if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
+  $('more').hidden = ids.length <= shown; if (!ids.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = f ? 'No test matches.' : 'No test lists air near this.'; tr.append(td); $('rows').append(tr); }
 }
 for (const [name, k] of [['Near this air', null], ...KIND.map(([n], k) => [n, k])]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', k === null); b.onclick = () => { kind = k; onlyNear = k === null; shown = 10; $('pick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); }; $('pick').append(b); }
 $('find').oninput = () => { shown = 10; list(); }; $('more').onclick = () => { shown += 40; list(); };

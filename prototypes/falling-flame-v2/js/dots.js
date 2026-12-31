@@ -13,7 +13,7 @@ export function makeDots(T) {
     const both = r[1] !== null && r[2] !== null; arr.aChart.set(both ? [CX(r[1]), CY(r[2]), 0] : arr.aField.subarray(i * 3, i * 3 + 3), i * 3); arr.aInfo.set([o, k, rnd(), both ? 1 : 0], i * 4);
   });
   const p = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); for (const k in A) g.setAttribute(k, new THREE.InstancedBufferAttribute(arr[k], A[k]));
-  g.setAttribute('aGrey', new THREE.InstancedBufferAttribute(Float32Array.from(T, r => +(r[0] === 2 || /^Pre-test/.test(r[4] ?? ''))), 1)); g.setAttribute('aSame', new THREE.InstancedBufferAttribute(Float32Array.from(T, r => r[1] === null || r[2] === null ? 1 : Math.sqrt(1 + Math.log2(cell[r[1] + '|' + r[2]]))), 1));
+  g.setAttribute('aGrey', new THREE.InstancedBufferAttribute(Float32Array.from(T, r => +(r[7] > 2)), 1)); g.setAttribute('aSame', new THREE.InstancedBufferAttribute(Float32Array.from(T, r => r[1] === null || r[2] === null ? 1 : Math.sqrt(1 + Math.log2(cell[r[1] + '|' + r[2]]))), 1));
   // cloth, plastic and wax burn amber here, gas and droplets blue; the colour is the only legend
   g.setAttribute('aSolid', new THREE.InstancedBufferAttribute(Float32Array.from(T, r => +(r[7] === 2)), 1));
   const near = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); g.setAttribute('aNear', near); g.instanceCount = N;

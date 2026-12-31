@@ -1,25 +1,46 @@
 """Writes data.js for the prototype from data/build/tests.json. Run: python build-data.py"""
-import json, pathlib
+import csv, json, pathlib
 root = pathlib.Path(__file__).resolve().parents[2]
 tests = json.loads((root / "data/build/tests.json").read_text("utf8"))
 tests = tests if isinstance(tests, list) else tests["tests"]
 PLACE = {"PSI-98": 3, "PSI-99": 3, "PSI-100": 3, "PSI-26": 1, "PSI-25": 1, "PSI-107": 1, "PSI-102": 2, "PSI-101": 2}
 CIR = {"PSI-69", "PSI-68", "PSI-39", "PSI-159", "PSI-10"}  # hardware field names the Combustion Integrated Rack
-CLS = {"gas-jet": 0, "droplet": 1, "solid": 2, "smoke": 3}
+CLS = {"gas-jet": 0, "droplet": 1, "solid": 2, "smoke": 3}  # 4 = an entry in a solid-fuel table where nothing burned: airflow checks and one cleaning
+INVERSE = {"csv_10_56.csv", "csv_159_51.csv"}  # "Flame Type: Inverse": the burner feeds oxygen into fuel, so the oxygen value is the jet's
+raw = {}
+def cell(t, col):
+    """The source's own text, for the few values a number cannot hold."""
+    f = t["source"]["file"]
+    if f not in raw: raw[f] = list(csv.DictReader((root / "data/psi-snapshot" / f).open(encoding="utf8", errors="replace")))
+    return (raw[f][t["source"]["row"] - 1].get(col) or "").strip()
+def notes(t):
+    o, p, b = "", t.get("pressure_note") or "", ""
+    if t["o2_pct"] is None and t.get("o2_pct_min") is not None: o = f'{t["o2_pct_min"]:g} to {t["o2_pct_max"]:g}%'
+    if t["investigation"] == "PSI-68" and p: p = f'{p.split(";")[0]} to {p.split()[-1]} atm'
+    if t["investigation"] == "PSI-10" and t["pressure_kpa"] is None and cell(t, "pinit (atm)"): p = f'{float(cell(t, "pinit (atm)")):.2f} atm at the start'
+    if t["investigation"] == "PSI-99" and cell(t, "Burn Time (s)") == "Insignificant": b = "Insignificant"
+    return [o, "" if p == "0" else p, b]
 rows = []
 for t in tests:
     inv = t["investigation"]
     assert inv in PLACE or inv in CIR, inv
     assert t["gravity"] == "micro-g", t["id"]
-    rows.append([PLACE.get(inv, 0), t["pressure_kpa"], t["o2_pct"], t["id"], t["fuel"], t["outcome_raw"], t["source"]["url"], CLS[t["fuel_class"]], t["outcome"], t["burn_time_s"]])
+    file, fuel, inverse = t["source"]["file"], t["fuel"], int(t["source"]["file"] in INVERSE)
+    if inverse: assert cell(t, "Flame Type").lower() == "inverse", t["id"]
+    if file == "csv_10_56.csv": fuel = "C2H4"  # the table names its fuel in the column "XC2H4 initial"
+    kind = 4 if (fuel or "").startswith("Pre-test") or fuel == "SOOT Cleaning" else CLS[t["fuel_class"]]
+    rows.append([PLACE.get(inv, 0), t["pressure_kpa"], t["o2_pct"], t["id"], fuel, t["outcome_raw"], t["source"]["url"], kind, t["outcome"], t["burn_time_s"], inverse, *notes(t)])
 n = [sum(r[0] == i for r in rows) for i in range(4)]
 assert n == [1029, 720, 117, 17] and len(rows) == 1883, n
 full = [r for r in rows if r[1] is not None and r[2] is not None]
 assert len(full) == 986 and not [r for r in full if r[7] == 2]          # the story: no solid test has a full air record
 assert max(r[2] for r in rows if r[7] == 2 and r[2] is not None) == 22.2
-assert sum(r[7] == 2 and r[0] == 1 for r in rows) == 251
+one = next(r for r in rows if r[3] == "PSI-69#202")  # the test shown on its own in the story
+assert one[1:3] == [101.35, 21.0] and one[4] == "Methanol" and one[8] == "extinction" and one[9] == 19.5
+assert [sum(r[7] == 2 and r[0] == p for r in rows) for p in (1, 3)] == [250, 13] and sum(r[7] == 4 for r in rows) == 5
+assert max(r[2] for r in full) == 85 and max(r[2] for r in full if not r[10]) <= 40.5
 near = [r for r in full if ((r[1] - 56.5) / 25) ** 2 + ((r[2] - 34) / 5) ** 2 <= 1]
-assert len(near) == 42 and {r[7] for r in near} == {0, 1}, len(near)
+assert len(near) == 42 and {r[7] for r in near} == {0, 1} and sum(r[10] for r in near) == 11, len(near)
 moon = json.loads((root / "data/curated/moon.json").read_text("utf8"))
 paper = [[p["name"], p["pressure_kpa"], p["o2_pct"]] for p in moon["paper_tests"]["points"]]
 print(n, "plotted", sum(r[1] is not None and r[2] is not None for r in rows))
