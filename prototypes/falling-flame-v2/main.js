@@ -10,9 +10,10 @@ import { makeDots, CX, CY } from './js/dots.js';
 import { air } from './js/air.js';
 import { baked, wear, light, glb, hdr, earth, stars, clampLight, scales } from './js/world.js';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 761 || innerWidth / innerHeight <= .9, K = 4; // K: scene units per metre indoors
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:9/10),(max-width:760px) and (max-aspect-ratio:13/10)'), small = tall.matches, // the same line as in index.html
+  K = 4; // K: scene units per metre indoors
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), powerPreference: 'high-performance' }); }
-catch { air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
+catch { document.getElementById('wait').hidden = true; air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
 const cam = new THREE.PerspectiveCamera(32, 1, .05, 2000);
@@ -35,17 +36,18 @@ const fill = new THREE.HemisphereLight(0x3f66b8, 0x86aee8, 0); scene.add(fill);
 const sky = stars(); scene.add(sky);
 const globe = earth(120); scene.add(globe.g);
 const lids = [], anim = {};
-const ready = [];
 const here = Array(8).fill(0); here[EARTH] = here[FIELD] = 1; const born = [...here]; // a place that loads late fades in, it never pops in
-const place = (set, file, k, parts, env) => { const q = Promise.all([glb(file), env ? hdr(env) : null, scales]).then(([g, e, sc]) => { wear(g, Object.fromEntries(Object.entries(parts).map(([n, o]) => [n, baked(n, sc[n], e, o)]))); g.scale.setScalar(k); sets[set].add(g); here[set] = 1; return g; }).catch(e => console.warn('not built yet:', file, e.message)); ready.push(q); return q; };
+// One place after another, in story order, so a slow connection has the next scene before the last one.
+let queue = Promise.resolve(); const arrived = {}, inTurn = (set, f) => { const q = arrived[set] = queue.then(f).catch(e => console.warn('not loaded:', set, e.message)); queue = q; return q; };
+const place = (set, file, k, parts, env) => inTurn(set, () => Promise.all([glb(file), env ? hdr(env) : null, scales]).then(([g, e, sc]) => { wear(g, Object.fromEntries(Object.entries(parts).map(([n, o]) => [n, baked(n, sc[n], e, o)]))); g.scale.setScalar(k); sets[set].add(g); here[set] = 1; return g; }));
 place(APOLLO, 'apollo.glb', 1, { capsule: { grain: 9 }, ground: { grain: 9 } }, 'probe_pad.hdr');
+inTurn(ORBIT, () => glb('iss.glb').then(g => { const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), p = new THREE.Group(); g.position.sub(c); p.add(g); p.scale.setScalar(.21); g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.onBeforeCompile = q => clampLight(q, .85, .75); } }); sets[ORBIT].add(p); anim.iss = p; here[ORBIT] = 1; }));
 place(RACK, 'rack.glb', K, { main: {}, aisle: {}, lid: { moving: true } }, 'probe_rack.hdr').then(g => { const l = g?.getObjectByName('lid'); if (!l) return; const p = new THREE.Group(); p.position.set(-.33, 0, .20); l.parent.add(p); p.add(l); l.position.sub(p.position); anim.lid = p; });
 place(GLOVE, 'glove.glb', K, { box: {}, aisle2: {} }, 'probe_glove.hdr');
 place(CYGNUS, 'cygnus.glb', 1, { hull: { moving: true, cut: true, grain: 6 }, wing: { moving: true, grain: 6 }, bay: { grain: 8 } }, 'probe_space.hdr').then(g => g?.traverse(o => { o.castShadow = o.receiveShadow = true; }));
 place(MOON, 'moon.glb', 1, { land: { grain: 5 }, far: { grain: .8 }, hab: { grain: 9 } }, null);
 // the seat with nobody's flame in it
 const ring = new THREE.Group(); for (let i = 0; i < 18; i++) { const d = new THREE.Mesh(new THREE.TorusGeometry(.62, .022, 8, 8, Math.PI / 18), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .82, .13).multiplyScalar(1.7), transparent: true })); d.rotation.z = i * Math.PI / 9; ring.add(d); } ring.position.set(0, 0, .5); sets[MOON].add(ring);
-ready.push(glb('iss.glb').then(g => { const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), p = new THREE.Group(); g.position.sub(c); p.add(g); p.scale.setScalar(.21); g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.onBeforeCompile = q => clampLight(q, .85, .75); } }); sets[ORBIT].add(p); anim.iss = p; here[ORBIT] = 1; }));
 
 /* ---------- picture finish: glow, tone, grain ---------- */
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
@@ -77,18 +79,20 @@ stay(GLOVE, 6, 6, { z: 5.4, fs: .42, w1: 1, lid: 0 }, { x: .5, y: .35, z: 7.2 })
 stay(CYGNUS, 7, 7, { z: 7.2, fs: .66, w2: 1, sun: 2.6, r0: 1, r1: 1 }, { x: 5.5, y: 1.8, z: 23 }); go(CYGNUS, { w2: 0, w3: 1 }, 6.68, .27); go(CYGNUS, { r3: 1 }, 7, .32, 'none');
 stay(FIELD, 8, 9, { x: 5.5, y: 1.8, z: 23, fg: 0, r0: 1, r1: 1, r3: 1 }); for (const k of [CYGNUS, FIELD]) { go(k, { x: 0, y: 2.6, z: 21, side: .62 }, 7.36, .62); go(k, { field: 1 }, 7.36, .66); }
 // the lights go out: first every test without a full air record, then all but the ones near Moon-base air
-go(FIELD, { dark: 1 }, 7.98, .3, 'none'); go(FIELD, { chart: 1, side: 1, x: 0, y: 0, z: 21 }, 8.42, .5); go(FIELD, { live: 1 }, 8.84, .16); go(FIELD, { last: 1 }, 9.16, .24, 'none'); go(FIELD, { aim: 1, z: 7 }, 9.32, .42);
+go(FIELD, { dark: 1 }, 7.98, .3, 'none'); go(FIELD, { chart: 1, side: 1, x: 0, y: 0, z: 21 }, 8.42, .5); go(FIELD, { live: 1 }, 8.84, .16); go(FIELD, { last: 1 }, 9.4, .14, 'none'); go(FIELD, { aim: 1, z: 7 }, 9.44, .4); // only once the sliders have left
 stay(MOON, 10, 10, { z: 5.5 }, { x: -3.5, y: 1.3, z: 17, ly: .9, side: .9 }, .42); tl.to({}, { duration: .001 }, LAST - .001);
 const where = t => { let i = 0; while (i < spans.length - 1 && t >= spans[i].end + .36) i++; const a = spans[i], b = spans[Math.min(i + 1, spans.length - 1)]; return [a.k, b.k, a === b ? 0 : Math.min(1, Math.max(0, (t - a.end) / .36))]; };
 
 /* ---------- live control and labels ---------- */
 const kpa = document.getElementById('kpa'), o2 = document.getElementById('o2'); air(dots, still);
-const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, small ? 5 : 1]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y]) => { const e = document.createElement('span'); e.textContent = t; e.className = ''; axes.append(e); return { e, x, y }; }); for (const [t, x, y] of [['Oxygen', -14, 108], ['Pressure', 312, small ? -8 : -5]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y }); }
+const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, 1, 5]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y, py]) => { const e = document.createElement('span'); e.textContent = t; axes.append(e); return { e, x, y, wy: y, py }; }); for (const [t, x, y, py] of [['Oxygen', -14, 108, 117], ['Pressure', 312, -5, -8]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y, wy: y, py }); }
 const v3 = new THREE.Vector3(), copies = [...document.querySelectorAll('.copy')], ptr = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; } });
 let W, H, phone, clock = 0; const heart = new THREE.Vector2(.5, .5), h3 = new THREE.Vector3();
-function size() { W = innerWidth; H = innerHeight; phone = W < 761 || W / H <= .9; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (H < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
-addEventListener('resize', size); size();
+function size() { W = innerWidth; H = innerHeight; phone = tall.matches; for (const l of labels) if (l.py) l.y = phone ? l.py : l.wy; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (H < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
+// Turning a phone or resizing a window keeps the reader in the same scene. The page is measured in screens, so remember the share of it, not the pixels.
+const page = document.querySelector('main'); let tallness = page.offsetHeight, share = 0; addEventListener('scroll', () => { if (page.offsetHeight === tallness) share = scrollY / tallness; }, { passive: true });
+addEventListener('resize', () => { size(); const h = page.offsetHeight; if (h !== tallness) { tallness = h; scrollTo(0, share * h); } }); size();
 
 const GOLD = new THREE.Color(1, .47, .15), BLUE = new THREE.Color(.16, .42, 1), col = new THREE.Color(), SUN = { [EARTH]: [-6, 9, 8], [APOLLO]: [-10, 7, -4], [ORBIT]: [-.62, .30, .42], [CYGNUS]: [-.62, .48, .62], [FIELD]: [1, .1, -.5], [MOON]: [-20, 5, 4] };
 // A slow graphics card gets fewer pixels instead of fewer frames. Checked every two seconds, never sharpened again.
@@ -96,12 +100,12 @@ let ratio = renderer.getPixelRatio(), since = 0, count = 0; document.addEventLis
 function ease(ms) { if (!since) { since = ms; count = 0; return; } count++; if (ms - since < 2000) return; const avg = (ms - since) / count; since = 0; if (avg > 28 && ratio > .5) { ratio = Math.max(.5, ratio * .75); renderer.setPixelRatio(ratio); composer.setPixelRatio(ratio); } }
 function frame(ms) {
   ease(ms); clock = ms; now = where(tl.time()); ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05; here.forEach((h, i) => { born[i] += (h - born[i]) * (still ? 1 : .06); });
-  const f = S[FIELD], shown = now[2] >= .5 ? now[1] === FIELD : now[0] === FIELD; axes.style.opacity = shown ? f.live * (1 - f.aim) : 0;
+  const f = S[FIELD], shown = now[2] >= .5 ? now[1] === FIELD : now[0] === FIELD; const at = now[+(now[2] >= .5)]; wait.hidden = !!here[at]; axes.style.opacity = shown ? f.live * (1 - f.aim) : 0;
   // the words fade and drift a little; they do not ride the scroll
   for (const c of copies) { const q = c.parentElement.getBoundingClientRect(), y = q.top > 0 ? q.top : Math.min(0, q.bottom - H), o = y > 0 ? (.46 * H - y) / (.34 * H) : 1 + y / (.2 * H), k = Math.min(1, Math.max(0, o)); c.style.opacity = k * k * (3 - 2 * k); c.style.transform = still ? '' : `translateY(${(-y * .84).toFixed(1)}px)`; c.style.pointerEvents = k > .5 ? '' : 'none'; }
   finish.uniforms.t.value = on * (ms % 1000) / 1000; composer.render();
 }
-const on = +!still;
+const on = +!still, wait = document.getElementById('wait');
 // puts the camera, the lights and everything that moves where place k wants them
 function pose(k) {
   const s = S[k], L = born[k], t = still ? 2 : clock / 1000, f = flame.U, blue = s.w1 + s.w2 + s.w3, space = k === ORBIT || k === CYGNUS || k === FIELD;
@@ -128,8 +132,8 @@ function pose(k) {
 // Draw every place once, unseen, as soon as it has loaded. Without this the first visit to each place froze the page for up to 0.85 s.
 const rest = () => new Promise(r => setTimeout(r, 30));
 async function warm() {
-  await Promise.allSettled(ready); const tiny = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 });
-  for (const k of [APOLLO, ORBIT, RACK, GLOVE, CYGNUS, FIELD, MOON]) { const maps = new Set; sets[k].traverse(o => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) maps.add(v); if (m.userData.map) maps.add(m.userData.map); } }); if (k === ORBIT) for (const n of ['day', 'night', 'brc']) maps.add(globe.U[n].value);
+  const tiny = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 });
+  for (const k of [APOLLO, ORBIT, RACK, GLOVE, CYGNUS, FIELD, MOON]) { await arrived[k]; const maps = new Set; sets[k].traverse(o => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) maps.add(v); if (m.userData.map) maps.add(m.userData.map); } }); if (k === ORBIT) for (const n of ['day', 'night', 'brc']) maps.add(globe.U[n].value);
     for (const m of maps) { await m.image?.decode?.().catch(() => {}); if (m.image) renderer.initTexture(m); await rest(); }
     pose(k); renderer.setRenderTarget(tiny); await renderer.compileAsync(scene, cam).catch(() => {}); await rest(); pose(k); renderer.setRenderTarget(tiny); renderer.render(scene, cam); renderer.setRenderTarget(null); await rest(); }
   tiny.dispose(); window.__p.loaded = true;

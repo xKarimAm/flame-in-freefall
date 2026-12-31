@@ -1,5 +1,5 @@
 // The data screen: one air, the tests near it, and every test behind it.
-import { nearest } from './js/air.js';
+import { nearest, keepOnSwipe } from './js/air.js';
 const $ = i => document.getElementById(i), T = window.TESTS, kpa = $('kpa'), o2 = $('o2'), q = new URLSearchParams(location.search);
 const KIND = [['Gas', '--gas'], ['Droplets', '--gas'], ['Cloth, plastic, wax', '--solid'], ['Smoke', '--soft'], ['Checks', '--soft']];
 const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out, fuel left', 'flow-terminated': 'Still burning when stopped', disruption: 'Droplet was disrupted', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'No hot flame started' };
@@ -11,11 +11,11 @@ const NS = 'http://www.w3.org/2000/svg', map = $('map'), el = (n, a, p = map, t)
 const cells = new Map; for (const [i, r] of T.entries()) if (r[2] !== null) { const k = r[1] + '|' + r[2] + '|' + (r[7] === 2); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); }
 let X, Y, X0, dots = [], ring, cross, tag;
 function draw() {
-  map.replaceChildren(); const w = map.clientWidth, h = map.clientHeight, m = { l: 44, r: 14, t: 26, b: 40 }, strip = w < 600 ? 46 : 92, x0 = X0 = m.l + strip + 26;
+  map.replaceChildren(); const w = map.clientWidth, h = map.clientHeight, m = { l: 44, r: 14, t: 26, b: 62 }, strip = w < 600 ? 46 : 92, x0 = X0 = m.l + strip + 26;
   X = v => x0 + v / 345 * (w - x0 - m.r); Y = v => h - m.b - (v - 8) / 94 * (h - m.b - m.t); map.setAttribute('viewBox', `0 0 ${w} ${h}`);
   for (const v of [21, 40, 60, 80, 100]) { el('line', { class: 'grid', x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) }); el('text', { x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end' }, map, v + '%'); }
-  for (const v of [100, 200, 300]) el('text', { x: X(v), y: h - 12, 'text-anchor': 'middle' }, map, v + ' kPa');
-  el('text', { x: m.l + strip / 2, y: h - 12, 'text-anchor': 'middle' }, map, strip > 60 ? 'No pressure' : 'None'); el('text', { class: 'big', x: m.l, y: 14 }, map, 'Oxygen'); if (strip > 60) el('text', { class: 'big', x: w - m.r, y: h - 12, 'text-anchor': 'end' }, map, 'Pressure');
+  for (const v of [100, 200, 300]) el('text', { x: X(v), y: h - 36, 'text-anchor': 'middle' }, map, v + ' kPa');
+  el('text', { x: m.l + strip / 2, y: h - 36, 'text-anchor': 'middle' }, map, 'Not listed'); el('text', { class: 'big', x: m.l, y: 14 }, map, 'Oxygen'); el('text', { class: 'big', x: w - m.r, y: h - 10, 'text-anchor': 'end' }, map, 'Pressure');
   dots = []; const pile = {};
   for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
     if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row], step = strip > 60 ? 9 : 6; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step; } else x = X(r[1]);
@@ -28,7 +28,9 @@ function paint() {
   for (const d of dots) d.c.setAttribute('fill', near.has(d.ids[0]) ? 'var(--moon)' : `var(${d.solid ? '--solid' : '--gas'})`);
 }
 const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pick(); };
-map.onpointerdown = e => { if (e.pointerType === 'touch') { drag(e); return; } map.setPointerCapture(e.pointerId); drag(e); map.onpointermove = drag; }; map.onpointerup = map.onpointercancel = () => { map.onpointermove = null; };
+// A mouse drags at once. A finger must tap or move sideways, because moving up or down scrolls the page.
+let from = null, held = false; map.onpointerdown = e => { from = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
+map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = map.onpointercancel = () => { from = null; }; map.onclick = drag;
 
 /* ---------- the chosen air ---------- */
 function pick() {
@@ -39,16 +41,17 @@ function pick() {
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
   history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); if (ring) paint(); shown = 10; list();
 }
-kpa.oninput = o2.oninput = pick; document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
+kpa.oninput = o2.oninput = pick; keepOnSwipe(kpa, pick); keepOnSwipe(o2, pick); document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
 
 /* ---------- every test ---------- */
-const nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };
+const HEAD = [...document.querySelectorAll('th')].map(t => t.textContent), nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };
 function list() {
-  const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!onlyNear || f || kind !== null || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''}`.toLowerCase().includes(f)));
-  $('rows').replaceChildren(...ids.slice(0, shown).map(i => { const r = T[i], tr = document.createElement('tr'); tr.style.setProperty('--c', near.has(i) ? 'var(--moon)' : `var(${KIND[r[7]][1]})`); const a = document.createElement('a'); a.href = r[6]; a.textContent = r[3];
-    for (const [v, c] of [[a], [r[4]], [r[2] === null ? r[11] || null : r[2].toFixed(1) + '%' + (r[10] ? ' in the jet' : ''), 'r'], [r[1] === null ? r[12] || null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? r[13] || null : r[9] + ' s', 'r']]) { const td = document.createElement('td'); if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
+  const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!onlyNear || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''}`.toLowerCase().includes(f)));
+  $('rows').replaceChildren(...ids.slice(0, shown).map(i => { const r = T[i], tr = document.createElement('tr'); tr.setAttribute('role', 'row'); tr.style.setProperty('--c', near.has(i) ? 'var(--moon)' : `var(${KIND[r[7]][1]})`); const a = document.createElement('a'); a.href = r[6]; a.textContent = r[3];
+    for (const [j, [v, c]] of [[a], [r[4]], [r[2] === null ? r[11] || null : r[2].toFixed(1) + '%' + (r[10] ? ' in the jet' : ''), 'r'], [r[1] === null ? r[12] || null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? r[13] || null : r[9] + ' s', 'r']].entries()) { const td = document.createElement('td'); td.setAttribute('role', 'cell'); td.dataset.l = HEAD[j]; if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
   $('more').hidden = ids.length <= shown; if (!ids.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = f ? 'No test matches.' : 'No test lists air near this.'; tr.append(td); $('rows').append(tr); }
 }
-for (const [name, k] of [['Near this air', null], ...KIND.map(([n], k) => [n, k])]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', k === null); b.onclick = () => { kind = k; onlyNear = k === null; shown = 10; $('pick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); }; $('pick').append(b); }
-$('find').oninput = () => { shown = 10; list(); }; $('more').onclick = () => { shown += 40; list(); };
+const show = b => { kind = b.kind; onlyNear = b.near; shown = 10; for (const x of $('pick').children) x.setAttribute('aria-pressed', x === b); list(); };
+for (const [name, k, n] of [['Near this air', null, true], ['All', null, false], ...KIND.map(([n], k) => [n, k, false])]) { const b = document.createElement('button'); b.textContent = name; b.kind = k; b.near = n; b.setAttribute('aria-pressed', n); b.onclick = () => show(b); $('pick').append(b); }
+$('find').oninput = () => show($('pick').children[1]); $('more').onclick = () => { shown += 200; list(); };
 $('paper').href = window.PAPER.url; pick(); draw(); new ResizeObserver(draw).observe(map); window.__d = { T };

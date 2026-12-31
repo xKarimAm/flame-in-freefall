@@ -44,7 +44,7 @@ Set a pressure and an oxygen level, or drag on the map. The page counts the test
 **The new draft** needs Python for a local web server and nothing else:
 
 ```bash
-git clone https://github.com/xKarimAm/flame-in-freefall.git
+git clone -b release/fall https://github.com/xKarimAm/flame-in-freefall.git
 cd flame-in-freefall/prototypes/falling-flame-v2
 python -m http.server 4200
 ```
