@@ -133,9 +133,15 @@ try {
   // dots overlap, so a click on any part of a dot that shows must list that dot's tests, not a neighbour's
   const cells = new Map; for (const x of T) if (x[1] === null && x[2] !== null) { const k = `${x[2]}|${x[7] === 2}`; cells.has(k) ? cells.get(k).push(x) : cells.set(k, [x]); }
   const tip = ([x, ...rest]) => `${rest.length + 1} ${rest.length ? 'tests' : 'test'}, ${x[11] || x[2] + '%'} oxygen, ${x[12] || 'no pressure listed'} var(${x[7] === 2 ? '--solid' : '--gas'})`, behind = new Map([...cells.values()].map(c => [tip(c), c.map(x => x[3]).sort()]));
-  await go(); const spots = await run(`scrollTo(0,0);return [...document.querySelectorAll('#map > circle')].flatMap(c=>{const k=c.textContent+' '+c.getAttribute('fill'),r=c.getBoundingClientRect();if(!/no pressure|, 0 oxygen/.test(k)&&r.left>document.querySelector('#map ellipse').getBoundingClientRect().left)return [];for(let y=Math.floor(r.bottom);y>r.top;y--)for(let x=Math.floor(r.right);x>r.left;x--)if(document.elementFromPoint(x,y)===c)return [[x,y,k]];return []})`), other = [];
-  for (const [x, y, k] of spots.filter(s => behind.has(s[2]))) { await run(`scrollTo(0,0)`); for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); if (!same((await run(`return all()`)).sort(), behind.get(k))) other.push(k.split(' var')[0]); }
-  ok('a click on a dot with no pressure lists that dot', spots.filter(s => behind.has(s[2])).length > behind.size * .9 && !other.length, `${spots.filter(s => behind.has(s[2])).length} of ${behind.size} dots clicked, ${other.length} wrong`);
+  for (const [by, width, height, share] of [['click', 1440, 900, .9], ['tap', 390, 844, .7]]) {
+    await size(width, height); await p.send('Emulation.setTouchEmulationEnabled', { enabled: by === 'tap' }); await go(); const spots = (await run(`scrollTo(0,0);return [...document.querySelectorAll('#map > circle')].flatMap(c=>{const k=c.textContent+' '+c.getAttribute('fill'),r=c.getBoundingClientRect();if(!/no pressure|, 0 oxygen/.test(k)&&r.left>document.querySelector('#map ellipse').getBoundingClientRect().left)return [];for(let y=Math.floor(r.bottom);y>r.top;y--)for(let x=Math.floor(r.right);x>r.left;x--)if(document.elementFromPoint(x,y)===c)return [[x,y,k]];return []})`)).filter(s => behind.has(s[2])), other = [];
+    for (const [x, y, k] of spots) {
+      await run(`scrollTo(0,0)`); if (by === 'tap') for (const type of ['touchStart', 'touchEnd']) await p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); else for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      if (by === 'tap') await sleep(30); if (!same((await run(`return all()`)).sort(), behind.get(k))) other.push(k.split(' var')[0]);
+    }
+    ok(`a ${by} on a dot with no pressure lists that dot`, spots.length > behind.size * share && !other.length, `${spots.length} of ${behind.size} dots, ${other.length} wrong ${other.slice(0, 3).join(' / ')}`);
+  }
+  await p.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await size(1440, 900);
 
   await go(); r = await run(`$('these').click();return new Promise(f=>setTimeout(()=>f([count(),$('these').textContent,Math.round($('tests').getBoundingClientRect().top)]),200))`);
   ok('"List these 42" lists them', same(r, ['42 of 1,883 tests, closest to this air first', 'List these 42', 56]), r.join(' | '));

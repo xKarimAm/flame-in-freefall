@@ -29,7 +29,7 @@ function draw() {
   el('text', { x: m.l + strip / 2, y: h - 36, 'text-anchor': 'middle' }, map, 'Not listed'); el('text', { class: 'big', x: m.l, y: 14 }, map, 'Oxygen'); el('text', { class: 'big', x: w - m.r, y: h - 10, 'text-anchor': 'end' }, map, 'Pressure');
   dots = []; const pile = {};
   for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
-    if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row], step = strip > 60 ? 9 : 6; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step; } else x = X(r[1]);
+    if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row]; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 9; } else x = X(r[1]);
     const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[11] || r[2] + '%'} oxygen, ${r[1] === null ? r[12] || 'no pressure listed' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid, x, y: Y(r[2]) }); }
   for (const [n, p, o] of window.PAPER.points) el('title', {}, el('circle', { cx: X(p), cy: Y(o), r: 5, fill: 'none', stroke: 'var(--solid)', 'stroke-width': 2 }), `${n}, ${o}% oxygen, ${p} kPa, from a paper`);
   ring = el('ellipse', { fill: 'none', stroke: 'var(--moon)', 'stroke-width': 2.5 }); cross = el('circle', { r: 4, fill: 'var(--moon)' }); paint();
@@ -40,8 +40,9 @@ function paint() {
 }
 const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pickAir(); };
 // A mouse drags at once. A finger must tap or move sideways, because moving up or down scrolls the page.
-let from = null, began, held = false; map.onpointerdown = e => { from = began = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
-map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = map.onpointercancel = () => { from = null; }; map.onclick = e => {
+let from = null, began, up, held = false; map.onpointerdown = e => { from = began = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
+map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = e => { from = null; up = e; }; map.onpointercancel = () => { from = null; }; map.onclick = e => {
+  e = up ?? e; // a click's own position is rounded, and a tap's can be a few pixels off
   const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (x >= X0) { drag(e); return; }
   if (began - b.left >= X0) return; // the end of a drag that left the plot is not a tap on a dot
   // the dot under the pointer, as dots overlap; otherwise the nearest
@@ -153,7 +154,7 @@ const narrow = matchMedia('(max-width:760px)'), place = () => {
   if (narrow.matches) { $('stick').before($('every')); $('open').before($('find')); $('stick').after($('tools'), $('status')); }
   else { $('bar').prepend($('every')); $('bar').append($('tools')); $('clear').before($('find')); $('stick').append($('status')); }
 };
-narrow.onchange = place; place();
+narrow.onchange = () => { const a = document.activeElement; place(); a.focus({ preventScroll: true }); }; place(); // a moved box loses focus
 // The heights of what sticks, so the column heads and jumps land below it.
 const heights = new ResizeObserver(() => { const s = document.documentElement.style; s.setProperty('--bar', $('stick').offsetHeight + 'px'); s.setProperty('--th', document.querySelector('thead').offsetHeight + 'px'); });
 heights.observe($('stick')); heights.observe(document.querySelector('thead'));
