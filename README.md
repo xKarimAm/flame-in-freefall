@@ -1,94 +1,123 @@
+<div align="center">
+
+<img src="docs/assets/firebreak-fall.webp" alt="Scrolling through Firebreak: a candle flame, the Apollo 1 capsule, a round blue flame over the Earth, NASA's combustion rack, the glovebox, a cargo ship, 1,883 small flames going out until 42 are left, and an empty Moon base." width="100%" />
+
 # Firebreak
 
-NASA Space Apps Challenge 2026, challenge #7 "Flame in Freefall". Team Firebreak.
+**NASA has 1,883 records of fire tests in weightlessness. None ran in Moon gravity.**
 
-Firebreak puts NASA's microgravity fire experiments on one comparable footing. Every number links to the NASA record it came from, and the site shows where the evidence for a Moon base runs out: no fire test in NASA's PSI archive ran in Moon gravity.
+[![CI](https://github.com/xKarimAm/flame-in-freefall/actions/workflows/ci.yml/badge.svg)](https://github.com/xKarimAm/flame-in-freefall/actions/workflows/ci.yml)
+[![Data: NASA PSI](https://img.shields.io/badge/data-NASA_PSI-0b3d91?style=flat-square)](https://psi.nasa.gov)
+[![three.js r188](https://img.shields.io/badge/three.js-r188-111?style=flat-square&logo=threedotjs&logoColor=white)](prototypes/falling-flame-v2/main.js)
+[![Models: Blender](https://img.shields.io/badge/models-Blender_5.3-e87d0d?style=flat-square&logo=blender&logoColor=white)](prototypes/falling-flame-v2/blender/)
+[![TypeScript + Vite](https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white)](web/)
+[![Python with uv](https://img.shields.io/badge/Python-uv-3776ab?style=flat-square&logo=python&logoColor=white)](pipeline/)
 
-It is a static site (Vite, TypeScript, SVG and three.js, no UI framework). Nothing is deployed: this repository is private and the site runs locally.
+[The story in the data](#the-story-in-the-data) · [Run it](#run-it) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Design](docs/design/FALL.md) · [Live hackathon version](https://xkarimam.github.io/flame-in-freefall/)
 
-## What is in it
+</div>
 
-- **Three lenses**, chosen under "View as" in the header: Student (a short picture-book story), Astronaut (the same story as a denser briefing) and Analyst (a workspace for the data).
-- **Four story chapters:** 1 Why oxygen matters, 2 What NASA has tested, 3 Build your Moon-base air, 4 What nobody knows yet. A cover page comes first and an ending card ("What you just saw") closes it.
-- **Build your Moon-base air** (chapter 3, also the "Skip to Moon air" button): two sliders, air pressure and oxygen. The panel lists the 10 nearest real tests, labelled "Nearest tested conditions, not a prediction". Distance counts 5 oxygen points the same as 25 kPa of pressure (`contracts/DISTANCE.md`). The site makes no forecast for Moon gravity.
-- **Experiment stories:** "See every experiment" opens a library of one story per investigation group (`data/build/library.json`), 19 stories covering all 22 investigations. Each has a computed picture of the tests, the numbers behind it (`moments.json`) and short AI-drafted text.
-- **Analyst dashboard,** seven tabs: Dashboard (five headline numbers and "Ranked for this air"), Compare, Method ("How the data was made"), Evidence map, All investigations, Moon-gravity margins, Test rows. The chart says "Plotted N of M tests"; the rest are listed with the reason.
-- **Languages:** English, Spanish and Hindi, picked in the header. Spanish and Hindi translate the interface and headlines (207 of the 326 English strings); the rest falls back to English key by key.
-- A search box over investigations, plus data files that can be downloaded from the Method tab.
+> [!NOTE]
+> The pictures here show **draft 2** of a new version, in [`prototypes/falling-flame-v2/`](prototypes/falling-flame-v2/). The live site still shows the version built for NASA Space Apps 2026, challenge #7 "Flame in Freefall". Version 1 will bring the draft into [`web/`](web/).
+
+## The story in the data
+
+You scroll, and a flame falls through the places where NASA burned things. Every small flame is one test record. Blue is gas or droplets of fuel. Amber is cloth, plastic or wax, the things a Moon base is full of.
+
+| | |
+|---|---|
+| <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack. They cover gas and droplets of fuel, in up to 85% oxygen. |
+| <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **251** cover cloth, plastic and wax in the glovebox. The highest oxygen on record there is 22.2%. |
+| <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **986** recorded both oxygen and pressure, and no solid is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
+| <img src="docs/assets/moon.jpg" alt="A lit Moon base with an empty dashed ring where a flame would be"> | **0** ran in Moon gravity. |
+
+"Near" has one fixed meaning: within a distance of 1, where 5 points of oxygen count the same as 25 kPa ([`contracts/DISTANCE.md`](contracts/DISTANCE.md)). It says what was tested. It does not predict what would burn.
+
+## Ask your own question
+
+<img src="docs/assets/data-screen.jpg" alt="The data screen: sliders for pressure and oxygen, 42 tests near the chosen air, and a map of every test. Amber dots for solids sit outside the map because their pressure was never recorded." width="100%">
+
+Set a pressure and an oxygen level, or drag on the map. The page counts the tests near that air, lists them, and links each one to its investigation at NASA. The amber column on the left holds the solid fuels: their pressure was not recorded, so they cannot be placed on the map.
 
 ## Run it
 
-Needs Node 22 (the CI version). The data pipeline also needs Python 3.12 or newer with uv.
+**The new draft** needs Python for a local web server and nothing else:
+
+```bash
+git clone https://github.com/xKarimAm/flame-in-freefall.git
+cd flame-in-freefall/prototypes/falling-flame-v2
+python -m http.server 4200
+```
+
+Open http://localhost:4200. It loads three.js, GSAP and the fonts from public CDNs, so it needs a connection.
+
+**The live site** needs Node 22:
 
 ```bash
 cd web
 npm ci
 npm test
-npm run build
-npm run preview
+npm run dev
 ```
 
-`npm run dev` starts the development server. `npm test` runs vitest. `dev` and `build` first copy the built data into the site (`web/scripts/copy-data.js`). The result in `web/dist/` is static: any static host can serve it.
+**The data** is already built in `data/build/`. To rebuild it from the NASA snapshot, run `uv run python -m ffpipe.build` in `pipeline/`. To run every check on Windows, use `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`.
 
-Run every check (Windows PowerShell, from anywhere): `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`. It runs the pipeline tests (pytest), the web tests and the web build, and exits non-zero on any failure. CI (`.github/workflows/`) runs the same steps.
+## How it works
 
-Rebuild the data from the NASA snapshot (optional, the built files are committed in `data/build/`):
-
-```bash
-cd pipeline
-uv run python -m ffpipe.build
+```mermaid
+flowchart LR
+  PSI["NASA PSI<br/>22 investigations"] --> Snap["data/psi-snapshot<br/>pulled 2026-11-14"]
+  Snap --> Pipe["pipeline/ (Python)<br/>units, sources, gaps"]
+  Cur["data/curated<br/>every entry has a URL"] --> Build
+  Pipe --> Build["data/build/tests.json<br/>1,883 rows"]
+  Contracts["contracts/<br/>JSON Schema"] -. checks .-> Build
+  Build --> Web["web/<br/>live site"]
+  Build --> Draft["falling-flame-v2/<br/>new draft"]
+  Photos["NASA photographs"] --> Blender["Blender scripts<br/>models and baked light"]
+  Blender --> Draft
 ```
 
-New story-library text needs a draft run first (Meta API, results committed in `pipeline/library_drafts.json`): `uv run python -m ffpipe.library --draft`. Spanish and Hindi strings are regenerated with `python scripts/translate.py es hi` from the repo root. Both calls read `META_API_KEY` from the environment or a git-ignored `.env` (see `.env.example`) and never print it.
+The rack, glovebox, capsule, cargo ship and Moon base are built by Python scripts in Blender, following NASA photographs. Blender bakes two kinds of light into one picture per model: the light of the room, and the light of the flame. The page mixes them live, so the flame lights the room as it moves and changes colour. The flame itself is drawn as a volume in a shader. [ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details.
 
-## NASA data
+## What's in here, and why
 
-| What | Where it comes from | Licence |
-|---|---|---|
-| Test tables, investigation records, publication lists (`data/psi-snapshot/`) | NASA Physical Sciences Informatics (PSI), https://psi.nasa.gov, public API snapshot pulled 2026-11-14 and kept in the repo | CC0-1.0 on 21 of the 22 investigation records; the PSI-10 record states no licence and the site shows "not stated" |
-| Moon-base air, lunar-gravity margins, Saffire VI points, the gap note (`data/curated/moon.json`) | NASA technical papers on NTRS and the challenge brief; each entry carries its URL | NASA works; each entry links to its source |
-| Incidents (`data/curated/incidents.json`) | NASA Safety and Mission Assurance, NASA History, NTRS; each entry carries its URL | NASA works; each entry links to its source |
-| Three photographs (`data/curated/pictures.json`) | NASA Image and Video Library, credit NASA; one is cropped to remove the NASA insignia | each entry links to its page |
+| Path | Why it exists |
+|---|---|
+| [`prototypes/falling-flame-v2/`](prototypes/falling-flame-v2/) | The new draft: the story, the data screen, the 3D models and the Blender scripts that make them. |
+| [`prototypes/falling-flame/`](prototypes/falling-flame/) | Draft 1, kept to compare. |
+| [`web/`](web/) | The live site: Vite, TypeScript, SVG and three.js. |
+| [`pipeline/`](pipeline/) | Turns the NASA snapshot into one table. It keeps the file and row of every number. |
+| [`contracts/`](contracts/) | The shapes the pipeline and the site agree on, the distance rule, and real sample rows for the tests. |
+| [`data/`](data/) | The NASA snapshot, the hand-checked facts and the built files. |
+| [`docs/`](docs/) | Architecture, decisions, the design and the build plan. |
+| `AGENTS.md`, `CLAUDE.md`, `PLAN.md`, `STATE.md`, `ACTIONS.md`, `HANDOVER.md` | Instructions and logs for the coding agents that worked on this. |
 
-The site reads only the snapshot and the curated files. It never calls a NASA service while you use it. `data/SOURCES.md` has the pull notes.
+## Can I trust the numbers?
 
-The pipeline (`pipeline/`) converts units to percent oxygen and kPa, keeps the file and row of every test, and writes a value as "not recorded" (null plus the raw cell text) when a cell cannot be read. It never fills a gap with a guess. `contracts/COVERAGE.md` lists, per PSI file, how many rows have oxygen, pressure and an outcome. Only tests with both oxygen and pressure can be drawn, so the chart shows "plotted N of M" (`data/build/coverage.json`).
-
-## How to trust it
-
-- `contracts/` holds the data shapes (JSON Schema), the distance definition and real golden rows. The tests check the built data and the site against them.
-- Each test row has `source.file`, `source.row` and `source.url`. Curated entries each carry a URL. The Method tab shows the source files, the files the pipeline skips and why, the automated checks and a data dictionary.
-- No predictions, and no ranking of any investigation as safer or more dangerous: the lists show nearest tested conditions only.
-
-## Use of AI
-
-This project was built with AI tools, and every AI-made part is labelled.
-
-- **Code:** written with Claude Code (Anthropic) and Muse Spark (Meta). A Claude orchestrator planned and reviewed; Claude Sonnet subagents wrote the day-lane code; Muse Spark coded the unattended night lanes. Files carry the header "Generated with Claude, SI-assisted" or "Generated with Muse Spark, SI-assisted".
-- **AI summaries of the 22 investigations:** written by `claude-sonnet-5-5` from the PSI text only (`pipeline/summaries.json`). Each carries its model and time, shows as "AI summary", and comes with quotes (60 in total) that appear word for word in the PSI text. Tests check every quote.
-- **Story library text:** hook, reveal and bridge lines for the 19 stories, drafted by `muse-spark-1.3-contributor` from each story's PSI text, with a verbatim quote. Tagged with model and time; they hold no digits, and numbers come only from computed moments. Drafts are in `pipeline/library_drafts.json`; tests re-validate them on every build.
-- **Translations:** Spanish and Hindi drafted by `muse-spark-1.3-contributor` from `en.json`; each `.meta.json` records model and time. English is the source of truth.
-- No NASA logo, Space Apps logo or mission patch is used in the site.
+- Every test row keeps its source file, row number and NASA link.
+- A value that is missing or cannot be read is shown as "Not recorded". It is never guessed.
+- `build-data.py` stops if any count in the story no longer matches the data.
+- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the live site. The draft has its own browser checks: `check.mjs`, `drive.mjs` and `edge.mjs`.
 
 ## What is not done
 
-- No public deployment and no public URL.
-- 119 of the 326 English strings (story text and library pages among them) have no Spanish or Hindi version yet and show in English. Arabic is not translated (`contracts/I18N.md` plans it last, with right-to-left layout).
-- The site search computes its index from the loaded data instead of reading `data/build/search.json`.
-- Narrow screens were checked in headless Chrome only; real-device and full keyboard walkthroughs are open.
-- 897 of the 1,883 test rows are listed, not plotted, because oxygen or pressure was not recorded.
+- The draft is not deployed and has not been tried on a real phone, a slow graphics card, Firefox, Safari or a screen reader. A slow card was only simulated.
+- The first visit downloads about 19 MB, most of it 3D models and light.
+- The draft is in English only. The live site has English, Spanish and Hindi.
+- Saffire VI burned cloth and plastic close to Moon-base air. NASA published it in a paper and not in this archive, so it is not in the counts. The data screen marks it.
 
-## Repository map
+## Sources and credits
 
-| Path | What it holds |
-|---|---|
-| `ACTIONS.md`, `HANDOVER.md`, `AGENTS.md`, `STATE.md` | read these first when you pick the work up: last action, handover, rules, open questions |
-| `contracts/` | schemas, golden rows, distance, coverage and language rules |
-| `data/psi-snapshot/` | the NASA PSI snapshot, unchanged |
-| `data/curated/` | hand-checked facts from NASA papers and pages, each with a URL |
-| `data/build/` | pipeline output: `tests`, `experiments`, `moments`, `psi-text`, `library`, `coverage`, `search`, `provenance`, `dictionary` |
-| `pipeline/` | Python package `ffpipe` and its tests |
-| `web/` | the site (Vite, TypeScript, SVG, three.js) |
-| `stories/` | the four chapter files the scroll engine plays |
-| `scripts/` | `check.ps1` (all checks), `translate.py` |
-| `docs/` | story, UX brief, design, presentation (deck, demo script, 30-second video), submission text |
+- Fire tests: [NASA Physical Sciences Informatics](https://psi.nasa.gov). Notes on the pull are in [`data/SOURCES.md`](data/SOURCES.md).
+- Space station model, Apollo 15 terrain and reference photographs: NASA. Every file is listed in [`assets/SOURCES.md`](prototypes/falling-flame-v2/assets/SOURCES.md).
+- Earth maps: [Solar System Scope](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized and merged.
+- The rack, glovebox, capsule, cargo ship and Moon base are our own models. They are drawings, not to scale.
+- NASA does not endorse this project. No NASA logo is used.
+
+## Use of AI
+
+This project was built with AI tools.
+
+- **Hackathon version:** planned and reviewed by a Claude orchestrator, coded by Claude Sonnet and Muse Spark.
+- **New draft:** designed, modelled and coded with Claude Code (Opus), directed by Karim.
+- **Text on the live site:** the 22 investigation summaries (`claude-sonnet-5-5`), the story library lines and the translations (`muse-spark-1.3-contributor`) carry the model and time, and the site labels the summaries as AI. The draft shows none of this text.

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Build plan for the new Firebreak story. Replaces docs/plan.xml, which is finished history. Contracts win over this file. -->
+<plan project="Firebreak: the fall" status="APPROVED, WAITING FOR THE DRAFT 2 CHECK" approved="Karim, 2026-12-31: Okay, you can go ahead with the build plan. Let's check it for now." design="docs/design/FALL.md" repo="E:\flame-in-freefall">
+  <gate>Karim approved the plan, then asked for a second draft first. At 03:07 they approved its look and said: "by tomorrow morning I'll check it. If it's good, then we'll go to start preparing for version 1". No production code in web/ before that check.</gate>
+
+  <changed-since-approval note="Karim sees these at the morning check">
+    <change>The scenes are Blender models with baked light and NASA's own station and terrain, instead of drawings in code. F4 ports them from prototypes/falling-flame-v2.</change>
+    <change>The 260 KB and 60 draw call limits are gone. Karim accepts a heavier page. The draft downloads about 19 MB.</change>
+    <change>The story counts down 1,883, 986, 42, 0. Screen 4 counts the 251 solid tests instead of all 720. Screen 7 counts the tests within distance 1 instead of naming ten.</change>
+    <change>No captions or photographs beside the scenes. Sources are behind the numbers and on the data screen.</change>
+    <change>data.html has a new first screen, built in the draft. Which parts of the old dashboard stay in version 1 is a question for Karim.</change>
+  </changed-since-approval>
+
+  <read-first>
+    <file>ACTIONS.md</file>
+    <file>AGENTS.md</file>
+    <file>docs/design/FALL.md</file>
+    <file>contracts/README.md</file>
+    <file>contracts/DISTANCE.md</file>
+    <file>docs/ARCHITECTURE.md</file>
+    <file>prototypes/falling-flame-v2/main.js</file>
+  </read-first>
+
+  <rules>
+    <rule>The orchestrator plans, reviews and checks in the browser. Sonnet subagents write code, each in its own worktree on E:, following the pstack Feature playbook. No Matt Pocock skills.</rule>
+    <rule>All work goes to the branch release/fall. main redeploys the live site on every push, so main changes once, in F10, when Karim says so.</rule>
+    <rule>Every number on screen comes from data/build or data/curated and links to its source.</rule>
+    <rule>One pull request per task. Nobody merges their own. scripts/check.ps1 is green before each merge.</rule>
+    <rule>Only the tests listed under test-changes may be deleted or rewritten. Every other test stays green and unedited.</rule>
+    <rule>The prototype is a reference for look and timing. Do not import it. Delete it in F10.</rule>
+    <rule>UI work follows taste-skill. Copy and docs go through pstack unslop.</rule>
+  </rules>
+
+  <contract-changes note="Karim's approval of this plan approves these">
+    <change file="contracts/story.schema.json">Retired in F2 with the four story files.</change>
+    <change file="web/src/contract.ts">SLIDER_RANGE pressure maximum goes from 110 to 340 kPa. 278 plotted tests are above 110 kPa and the sliders cannot reach them today.</change>
+    <change file="data/curated/moon.json">Add the July 2026 target air (56.5 kPa, 34% oxygen, NTRS 20260002050). Correct the FM2 text, which still says "planned late 2026".</change>
+    <change file="data/curated/pictures.json">Add GRC-2006-C-00540, iss047e152988 and jsc2023e046375 with NASA credit.</change>
+  </contract-changes>
+
+  <test-changes note="Counted on 2026-12-31. Karim's approval of this plan approves these">
+    <delete file="web/src/engine/*.test.ts">All 62. The scroll engine goes.</delete>
+    <delete file="web/src/ui/tour.test.ts">All 7. The tour goes.</delete>
+    <delete file="web/src/stage/stage.test.ts">71 of 117: incident view 6, public picture 6, explainer boxes 4, the six tilt groups 30, act 1 picture layout 17, incidentO2 1, family parade 7. The chart's tests stay.</delete>
+    <rewrite file="web/src/ui/ui.test.ts">9 of 83 use the old story. Delete those about chapters. Rewrite those about the sliders, the sheet tab and the story search for data.html.</rewrite>
+    <rewrite file="web/src/i18n/i18n.test.ts">Only the checks on the removed story keys.</rewrite>
+  </test-changes>
+
+  <tasks>
+    <task id="F1" owner="orchestrator" depends="">
+      <do>Create release/fall. Commit the design, this plan and the prototype. Make the four contract changes, except the story schema. Upgrade three to 0.188 and add gsap.</do>
+      <done>check.ps1 is green with every existing test unchanged, except those that assert the old slider maximum or FM2 text.</done>
+    </task>
+    <task id="F2" owner="coder A" folder="web/data.html, web/index.html, web/vite.config.ts, web/src/main.ts, web/src/contract.ts, web/src/store.ts, web/src/data-page/, web/src/ui/, web/src/dash/, web/src/stage/, web/src/engine/, stories/, web/src/i18n/" depends="F1">
+      <do>Give the dashboard its own page as FALL.md describes, and add data.html to the Vite build. It reads kpa and o2 from the link. Then delete the old story: engine, story files and schema, dial, parade, explainers, tilt, tour, scrollama and unused text keys. Leave index.html as a bare page that links to data.html.</do>
+      <done>check.ps1 is green. dist/data.html exists and opens under a subfolder path, as on GitHub Pages. The dashboard loads no three.js. An out-of-range or non-numeric link value falls back to station air. All three views open and each works from the keyboard.</done>
+    </task>
+    <task id="F3" owner="coder B" folder="web/src/fall/ (place, sections, pose, layout)" depends="F1">
+      <do>Write the pure parts from the sketch in FALL.md. Write the tests first.</do>
+      <done>Tests pass: places add up to every test row; each count equals a fresh count of tests.json; every section has a source; the pose at each section index matches the table; scrolling back restores the same pose.</done>
+    </task>
+    <task id="F4" owner="coder C" folder="web/src/fall/scene/" depends="F3">
+      <do>Build the scene: the flame with its four shapes, the 1,883 instances, capsule, station, rack, glovebox, Cygnus and Moon, using the models and light pictures from prototypes/falling-flame-v2/assets.</do>
+      <done>dispose() frees every geometry, material and texture. Screenshots at 1440 and 390 reviewed by the orchestrator beside the photographs.</done>
+    </task>
+    <task id="F5" owner="coder B" folder="web/index.html, web/src/main.ts, web/src/fall/ (page, air, copy), web/src/i18n/fall.en.json" depends="F2 F3">
+      <do>Build the page: words, sources behind the numbers, the live air control on api.nearest(), reduced motion, no-WebGL and phone layouts.</do>
+      <done>Tests pass: every number has a link; the control gives the same nearest test as DISTANCE.md; the page is complete with WebGL switched off. Keyboard alone reaches and moves both sliders.</done>
+    </task>
+    <task id="F6" owner="coder B" folder="web/src/fall/index.ts, web/index.html" depends="F4 F5">
+      <do>Join the page and the scene. The words appear first and three.js loads after them.</do>
+      <done>The nine screens match the pose table at 1440, 768 and 390. Following "Open the data" from the sliders opens the dashboard with the same air.</done>
+    </task>
+    <task id="F7" owner="coder C" folder="web/src/styles/, web/src/dash/dash.css, web/src/ui/*.css" depends="F6">
+      <do>Restyle the dashboard and the 19 experiment stories to match, using the app-screen rules in taste-skill.</do>
+      <done>inspect.mjs --app shows 0 FAIL at 1440, 768 and 390. No test about data changes.</done>
+    </task>
+    <task id="F8" owner="orchestrator" depends="F7">
+      <do>Check the built site: taste-skill lint, inspect and scenes; frame time with the processor slowed four times; reduced motion; no WebGL; keyboard; Firefox. Measure the download size of both pages. Serve the build on the home network with vite preview --host so Karim can open it on a phone.</do>
+      <done>Every result is written in STATE.md. Each remaining inspect.mjs FAIL has a one-line reason. Karim has seen it on a phone.</done>
+    </task>
+    <task id="F9" owner="coder B" folder="web/src/i18n/" depends="F8">
+      <do>Translate the new English copy into Spanish and Hindi, with a Hindi font. Mark it as AI translation.</do>
+      <done>i18n tests are green and Hindi text shows no missing letters.</done>
+    </task>
+    <task id="F10" owner="orchestrator" depends="F9">
+      <do>Update README and HANDOVER, delete the prototype, and open the pull request from release/fall to main.</do>
+      <done>Karim says to publish. After the merge, both live pages load and show the new version.</done>
+    </task>
+  </tasks>
+
+  <parallel>F2 and F3 run together. F4 can start when F3 is merged. F5 starts when F2 and F3 are both merged, and can run beside F4. F4 writes only web/src/fall/scene/.</parallel>
+
+  <cut-first note="If the work runs long, cut in this order">
+    <item>F9 languages. The fall ships in English.</item>
+    <item>The flat flame front in Cygnus. It stays a thin shell.</item>
+  </cut-first>
+</plan>
