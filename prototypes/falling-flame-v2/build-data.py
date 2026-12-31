@@ -16,6 +16,7 @@ def cell(t, col):
 def notes(t):
     o, p, b = "", t.get("pressure_note") or "", ""
     if t.get("o2_pct_min") is not None: o = f'{t["o2_pct_min"]:g} to {t["o2_pct_max"]:g}%'
+    if not o and t["o2_pct"] is not None and cell(t, t["source"]["fields"].get("o2_pct")).startswith("~"): o = f'about {t["o2_pct"]:g}%'
     if t["investigation"] == "PSI-68" and p: p = f'{p.split(";")[0]} to {p.split()[-1]} atm'
     if t["investigation"] == "PSI-10" and t["pressure_kpa"] is None and cell(t, "pinit (atm)"): p = f'{float(cell(t, "pinit (atm)")):.2f} atm at the start'
     if t["investigation"] == "PSI-99" and cell(t, "Burn Time (s)") == "Insignificant": b = "Insignificant"

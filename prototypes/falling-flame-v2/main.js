@@ -13,7 +13,7 @@ import { baked, wear, light, glb, hdr, earth, stars, clampLight, scales } from '
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:9/10),(max-width:760px) and (max-aspect-ratio:13/10)'), small = tall.matches, // the same line as in index.html
   K = 4; // K: scene units per metre indoors
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), powerPreference: 'high-performance' }); }
-catch { document.getElementById('wait').hidden = true; air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
+catch { document.getElementById('wait').textContent = 'This browser can’t draw the pictures. The words, the numbers and the map on the data page still work.'; air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
 const cam = new THREE.PerspectiveCamera(32, 1, .05, 2000);
@@ -83,6 +83,9 @@ go(FIELD, { dark: 1 }, 7.98, .3, 'none'); go(FIELD, { chart: 1, side: 1, x: 0, y
 stay(MOON, 10, 10, { z: 5.5 }, { x: -3.5, y: 1.3, z: 17, ly: .9, side: .9 }, .42); tl.to({}, { duration: .001 }, LAST - .001);
 const where = t => { let i = 0; while (i < spans.length - 1 && t >= spans[i].end + .36) i++; const a = spans[i], b = spans[Math.min(i + 1, spans.length - 1)]; return [a.k, b.k, a === b ? 0 : Math.min(1, Math.max(0, (t - a.end) / .36))]; };
 
+// The words are shifted while they fade, so the browser thinks a focused link is already in view. Bring its scene to the reader instead.
+document.addEventListener('focusin', e => { const s = e.target.closest('main>section'); if (s && e.target.matches(':focus-visible') && +e.target.closest('.copy').style.opacity < .9) scrollTo(0, s.offsetTop); });
+
 /* ---------- live control and labels ---------- */
 const kpa = document.getElementById('kpa'), o2 = document.getElementById('o2'); air(dots, still);
 const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v => [v + ' kPa', v, 1, 5]), ...[21, 40, 60, 80, 100].map(v => [v + '%', -14, v])].map(([t, x, y, py]) => { const e = document.createElement('span'); e.textContent = t; axes.append(e); return { e, x, y, wy: y, py }; }); for (const [t, x, y, py] of [['Oxygen', -14, 108, 117], ['Pressure', 312, -5, -8]]) { const e = document.createElement('b'); e.textContent = t; axes.append(e); labels.push({ e, x, y, wy: y, py }); }
@@ -92,7 +95,7 @@ let W, H, phone, clock = 0; const heart = new THREE.Vector2(.5, .5), h3 = new TH
 function size() { W = innerWidth; H = innerHeight; phone = tall.matches; for (const l of labels) if (l.py) l.y = phone ? l.py : l.wy; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (H < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
 // Turning a phone or resizing a window keeps the reader in the same scene. The page is measured in screens, so remember the share of it, not the pixels.
 const page = document.querySelector('main'); let tallness = page.offsetHeight, share = 0; addEventListener('scroll', () => { if (page.offsetHeight === tallness) share = scrollY / tallness; }, { passive: true });
-addEventListener('resize', () => { size(); const h = page.offsetHeight; if (h !== tallness) { tallness = h; scrollTo(0, share * h); } }); size();
+addEventListener('resize', () => { size(); const h = page.offsetHeight; if (h !== tallness) { const at = share; tallness = h; ScrollTrigger.refresh(); share = at; scrollTo(0, at * h); } }); size();
 
 const GOLD = new THREE.Color(1, .47, .15), BLUE = new THREE.Color(.16, .42, 1), col = new THREE.Color(), SUN = { [EARTH]: [-6, 9, 8], [APOLLO]: [-10, 7, -4], [ORBIT]: [-.62, .30, .42], [CYGNUS]: [-.62, .48, .62], [FIELD]: [1, .1, -.5], [MOON]: [-20, 5, 4] };
 // A slow graphics card gets fewer pixels instead of fewer frames. Checked every two seconds, never sharpened again.

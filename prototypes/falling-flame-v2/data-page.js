@@ -22,7 +22,7 @@ function draw() {
   dots = []; const pile = {};
   for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
     if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row], step = strip > 60 ? 9 : 6; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step; } else x = X(r[1]);
-    const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[2]}% oxygen, ${r[1] === null ? r[12] || 'no pressure listed' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid, x, y: Y(r[2]) }); }
+    const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[11] || r[2] + '%'} oxygen, ${r[1] === null ? r[12] || 'no pressure listed' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid, x, y: Y(r[2]) }); }
   for (const [n, p, o] of window.PAPER.points) el('title', {}, el('circle', { cx: X(p), cy: Y(o), r: 5, fill: 'none', stroke: 'var(--solid)', 'stroke-width': 2 }), `${n}, ${o}% oxygen, ${p} kPa, from a paper`);
   ring = el('ellipse', { fill: 'none', stroke: 'var(--moon)', 'stroke-width': 2.5 }); cross = el('circle', { r: 4, fill: 'var(--moon)' }); paint();
 }
@@ -35,7 +35,7 @@ const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.le
 let from = null, held = false; map.onpointerdown = e => { from = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
 map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = map.onpointercancel = () => { from = null; }; map.onclick = e => {
   const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (x >= X0) { drag(e); return; }
-  const d = dots.filter(d => d.x < X0).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (Math.hypot(d.x - x, d.y - y) < 24) { show({ kind: null, near: false }, d.ids); document.querySelector('.tests').scrollIntoView(); } // no pressure, so no ring: list what is there
+  const d = dots.filter(d => d.x < X0).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (Math.hypot(d.x - x, d.y - y) < 24) { $('find').value = ''; show({ kind: null, near: false }, d.ids); document.querySelector('.tests').scrollIntoView(); } // no pressure, so no ring: list what is there
 };
 
 /* ---------- the chosen air ---------- */
@@ -45,14 +45,14 @@ function pick() {
   $('kinds').replaceChildren(...KIND.slice(0, 3).map(([name, c], k) => { const n = top.filter(x => x.r[7] === k).length, d = document.createElement('div'), i = document.createElement('i'); d.className = 'kind'; d.style.setProperty('--c', `var(${c})`); d.append(`${n} ${k === 0 ? 'gas' : k === 1 ? (n === 1 ? 'droplet' : 'droplets') : 'cloth, plastic, wax'}`, i); const show = Math.min(n, 120); for (let j = 0; j < show; j++) { const b = document.createElement('b'); i.append(b); } return d; }));
   map.setAttribute('aria-label', `Oxygen against pressure for 1,009 tests. ${top.length} are near ${p} kilopascals and ${o} percent oxygen. NASA's tables list no pressure for tests of cloth, plastic and wax; their highest starting oxygen is 22.2 percent.`);
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
-  history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); if (ring) paint(); shown = 10; list();
+  if (ring) paint(); shown = 10; list(); try { history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); } catch { /* some browsers limit how often a page may do this; the link catches up at the next step */ }
 }
 kpa.oninput = o2.oninput = pick; keepOnSwipe(kpa, pick); keepOnSwipe(o2, pick); document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
 
 /* ---------- every test ---------- */
 const HEAD = [...document.querySelectorAll('th')].map(t => t.textContent), nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };
 function list() {
-  const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!only || only.includes(i)) && (!onlyNear || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''} ${plain(T[i][4])}`.toLowerCase().includes(f)));
+  const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!only || only.includes(i)) && (!onlyNear || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''} ${plain(T[i][4])} ${KIND[T[i][7]][0]}`.toLowerCase().includes(f)));
   $('rows').replaceChildren(...ids.slice(0, shown).map(i => { const r = T[i], tr = document.createElement('tr'); tr.setAttribute('role', 'row'); tr.style.setProperty('--c', near.has(i) ? 'var(--moon)' : `var(${KIND[r[7]][1]})`); const a = document.createElement('a'); a.href = r[6]; a.textContent = r[3];
     for (const [j, [v, c]] of [[a], [plain(r[4]) || null], [r[11] ? r[11] : r[2] === null ? null : r[2].toFixed(1) + '%' + (r[10] ? ' in the jet' : ''), 'r'], [r[12] ? r[12] : r[1] === null ? null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? r[13] || null : r[9] + ' s', 'r']].entries()) { const td = document.createElement('td'); td.setAttribute('role', 'cell'); td.dataset.l = HEAD[j]; if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
   $('more').hidden = ids.length <= shown; if (!ids.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = f ? 'No test matches.' : 'No test lists air near this.'; tr.append(td); $('rows').append(tr); }

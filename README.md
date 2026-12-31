@@ -97,10 +97,10 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 ## Can I trust the numbers?
 
 - Every test row keeps its source file, row number and NASA link.
-- A value that NASA's table leaves out is shown as "Not listed". A range or a note is shown as NASA wrote it. Nothing is guessed.
+- A value that NASA's table leaves out is shown as "Not listed". A range is shown as a range, and a note that is not a number is shown as "Not listed". Nothing is guessed.
 - A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
-- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs` and `smooth.mjs`.
+- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs` and `smooth.mjs`.
 
 ## What is not done
 
