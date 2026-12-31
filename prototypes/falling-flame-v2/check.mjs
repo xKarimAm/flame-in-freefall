@@ -7,7 +7,7 @@ try { const p = await b.newPage({ width: 1536, height: 864 });
   await p.goto((process.env.SITE ?? 'http://localhost:4200/'), { settleMs: 2000 });
   ok('scene is running', await p.eval('!!window.__p'));
   const seen = await p.eval(`(async()=>{const r=new Set;for(let y=0;y<document.body.scrollHeight;y+=innerHeight/3){scrollTo(0,y);await new Promise(requestAnimationFrame);r.add([...document.querySelectorAll('.count')].map(e=>e.textContent).join(' / '))}return [...r]})()`);
-  ok('counts never show another number', seen.length === 1 && seen[0] === '1,883 / 100% / 1,029 / 250 / 17 / 986 / 42 / 0', seen.join(' | '));
+  ok('counts never show another number', seen.length === 1 && seen[0] === '1,883 / 100% / 1,029 / 250 / 17 / 1,009 / 42 / 0', seen.join(' | '));
   ok('no sideways scroll', await p.eval('document.documentElement.scrollWidth<=innerWidth'));
   ok('controls are labelled', await p.eval(`[...document.querySelectorAll('input')].every(i=>i.labels.length)`));
   ok('both data links open the new screen with the chosen air', await p.eval(`(()=>{const l=[...document.querySelectorAll('[data-data]')];return l.length>=2&&l.every(a=>a.getAttribute('href')==='data.html?kpa=56.5&o2=34')&&!document.body.innerHTML.includes('github.io')})()`));

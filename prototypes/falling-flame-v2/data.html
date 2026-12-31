@@ -21,8 +21,8 @@
 <section id="read">
   <h2>How to read the map</h2>
   <ul>
-    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--gas)"/><circle cx="56" cy="20" r="9" fill="var(--solid)"/></svg>Blue dots burned gas or drops of liquid fuel. Amber dots burned cloth, plastic or wax.</li>
-    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="16" cy="20" r="4" fill="var(--gas)"/><circle cx="54" cy="20" r="14" fill="var(--gas)"/></svg>A bigger dot means more tests in exactly the same air.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--gas)"/><circle cx="56" cy="20" r="9" fill="var(--solid)"/></svg>Blue dots used gas or drops of liquid fuel. Amber dots used cloth, plastic or wax.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="16" cy="20" r="4" fill="var(--gas)"/><circle cx="54" cy="20" r="14" fill="var(--gas)"/></svg>A bigger dot means more tests at exactly the same oxygen and pressure.</li>
     <li><svg viewBox="0 0 96 40" aria-hidden="true"><ellipse cx="32" cy="20" rx="27" ry="14" fill="none" stroke="var(--moon)" stroke-width="3"/><circle cx="32" cy="20" r="4" fill="var(--moon)"/></svg>The ring is the air you picked. Tests inside it turn yellow. Drag it, or tap the map.</li>
     <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="12" cy="20" r="5" fill="var(--solid)"/><circle cx="26" cy="20" r="5" fill="var(--solid)"/><circle cx="40" cy="20" r="5" fill="var(--solid)"/></svg>NASA’s tables list no pressure for cloth, plastic or wax, so those tests stand in a column on the left.</li>
     <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="none" stroke="var(--solid)" stroke-width="3"/></svg>A hollow mark is Saffire VI, a cloth and plastic test NASA described in a paper. It is not in the count.</li>
@@ -47,7 +47,7 @@
 <section id="sources">
   <h2>Sources</h2>
   <ul>
-    <li><a href="https://psi.nasa.gov">NASA Physical Sciences Informatics</a> is a free public library. We counted 1,883 rows in its fire and smoke test tables, all from microgravity. 1,029 come from the combustion rack, 720 from the glovebox, 117 from smoke tests and 17 from cargo ships. A row is not always a separate fire. Every row above links to the investigation it came from.</li>
+    <li><a href="https://psi.nasa.gov/physci/repo/search">NASA Physical Sciences Informatics</a> is a free public library. We counted 1,883 rows in its fire and smoke test tables, all from microgravity. 1,029 come from the combustion rack, 837 from the glovebox (117 of them smoke tests) and 17 from cargo ships. Five more tables list test days instead of single tests, so they are not in the count. Three drops tested at 5 atm lie beyond the right edge of the map. A row is not always a separate fire. Every row above links to the investigation it came from.</li>
     <li><b>Near</b> means inside the ring: 5 points of oxygen count the same as 25 kPa. It shows what was tested, not what would happen.</li>
     <li><a id="paper">Saffire VI</a> burned cloth and plastic close to Moon-base air. NASA published it in a paper and we found no table for it in the library, so it is not in the count. The hollow marks show it.</li>
     <li><a href="https://ntrs.nasa.gov/citations/20260002050">34% oxygen at 56.5 kPa</a> is the air NASA is targeting for long Moon stays. The paper calls it one solution, and NASA is testing others.</li>

@@ -28,7 +28,7 @@ You scroll, and a flame falls through the places where NASA burned things. Every
 |---|---|
 | <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack, a sealed chamber where NASA sets the oxygen and the pressure. The fuel was always a gas or drops of liquid. |
 | <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **250** tested cloth, plastic and wax in the glovebox. The highest starting oxygen listed is 22.2%, close to the air you breathe. |
-| <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **986** list both oxygen and pressure as one number each, and no test of cloth, plastic or wax is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
+| <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **1,009** list both oxygen and pressure, and no test of cloth, plastic or wax is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
 | <img src="docs/assets/moon.jpg" alt="A lit Moon base with an empty dashed ring where a flame would be"> | **0** ran in Moon gravity. |
 
 "Near" has one fixed meaning: within a distance of 1, where 5 points of oxygen count the same as 25 kPa ([`contracts/DISTANCE.md`](contracts/DISTANCE.md)). It says what was tested. It does not predict what would burn. In 11 of the 42 tests the oxygen flowed out of the burner into a chamber of fuel gas, so there the number describes the flow and not the surrounding air. The data screen marks them.

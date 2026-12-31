@@ -36,7 +36,7 @@ Each screen makes one finding. Amber means cloth, plastic or wax. Blue means gas
 | 5 | 1,029 in the combustion rack | The lid opens and blue flames fill the room | PSI-69, 68, 39, 159, 10 |
 | 6 | 250 in the glovebox. Highest starting oxygen listed 22.2% | The flame wraps a rod and amber flames appear | PSI-25, PSI-26 |
 | 7 | 17 on cargo ships leaving the station: 13 burn tests, 4 airflow checks | The hull opens. A flat flame crosses a sheet. Four airflow checks are grey | PSI-98, 99, 100 |
-| 8 | 986 list their full air | Every test hangs over the Earth. The 897 without a full record go out, all the amber ones among them | `tests.json` |
+| 8 | 1,009 list both oxygen and pressure | Every test hangs over the Earth. The 874 without a full record go out, all the amber ones among them | `tests.json` |
 | 9 | 42 near this air. How to read the chart | The rest form a chart. All go out except those inside the ring. The visitor can move the ring | `contracts/DISTANCE.md` |
 | 10 | 0 in Moon gravity | A lit Moon base and an empty ring | `tests.json`, NTRS 20260002050 |
 
@@ -64,7 +64,7 @@ Copy is short and plain, and describes the tests in the past tense. These rules 
 - Say that the tests ran in the glovebox. Do not name its module, because it moved between Destiny and Columbus.
 - Say "For long Moon stays NASA is targeting air with 34% oxygen" (NTRS 20260002050, July 2026). The paper calls this "one solution", and its abstract recommends other air for early landings, so never call 34% settled.
 - Do not print one burn time for Saffire-I or Saffire-III. NASA's own slides disagree (400 or 420 seconds, 320 or 300 seconds).
-- Oxygen above 40% comes only from inverse flames (PSI-10 and PSI-159), where the burner feeds oxygen into fuel gas. Never call it the air in the chamber. 263 of the 986 and 11 of the 42 are of this kind.
+- Oxygen above 40% comes only from inverse flames (PSI-10 and PSI-159), where the burner feeds oxygen into fuel gas. Never call it the air in the chamber. 263 of the 1,009 and 11 of the 42 are of this kind.
 - Say that NASA's tables "list no pressure" for solids. Never say it was not recorded: Saffire measured it, and BASS-II ran at 1 atm (NTRS 20150008962).
 - Say "test records", not "fires", for the total. PSI-98 rows 3 and 4 and PSI-99 rows 10 and 11 recorded airflow only, and the 117 smoke tests heated a sample without a flame.
 - Do not print a launch date for FM2, the first fire test on the Moon. NASA's December 2026 slides give none. `data/curated/moon.json` still says "planned late 2026" and must be corrected.
