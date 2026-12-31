@@ -28,7 +28,7 @@ You scroll, and a flame falls through the places where NASA burned things. Every
 |---|---|
 | <img src="docs/assets/one-test.jpg" alt="A round blue flame with four facts around it: a drop of methanol, 21% oxygen, 101 kPa, 19.5 seconds"> | **One** test, up close: a drop of methanol that burned for 19.5 seconds in 2011. Every light in the story is a row of measurements like this. |
 | <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack, a sealed chamber where NASA sets the oxygen and the pressure. In these records the fuel was always a gas or drops of liquid. |
-| <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **250** tested cloth, plastic and wax in the glovebox. The highest starting oxygen listed is 22.2%, close to the air you breathe. |
+| <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod"> | **250** tested cloth, plastic and wax in the glovebox. The highest starting oxygen listed is 22.2%, close to the air you breathe. |
 | <img src="docs/assets/cargo-ship.jpg" alt="A cargo ship over the Earth with its side open and a flat blue flame inside"> | **17** ran on cargo ships after they left the station with nobody on board. Thirteen are burn tests, on pieces up to 94 cm long. Four are checks of the airflow. |
 | <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **1,009** list both oxygen and pressure, and no test of cloth, plastic or wax is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
 | <img src="docs/assets/moon.jpg" alt="A lit Moon base with an empty dashed ring where a flame would be"> | **0** ran in Moon gravity. |
@@ -97,7 +97,7 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 ## Can I trust the numbers?
 
 - Every test row keeps its source file, row number and NASA link.
-- A value that NASA's table leaves out is shown as "Not listed". A range is shown as a range, and a note that is not a number is shown as "Not listed". Nothing is guessed.
+- A value that NASA's table leaves out is shown as "Not listed". A range is shown as a range. An oxygen note that is not a number, such as RAMP, is shown as "Not listed", and a burn time NASA calls "Insignificant" is shown in that word. Nothing is guessed.
 - A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
 - CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs` and `smooth.mjs`.

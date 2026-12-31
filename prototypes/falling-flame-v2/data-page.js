@@ -30,7 +30,7 @@ function paint() {
   const p = +kpa.value, o = +o2.value; for (const [k, v] of Object.entries({ cx: X(p), cy: Y(o), rx: X(25) - X(0), ry: Y(0) - Y(5) })) ring.setAttribute(k, v); cross.setAttribute('cx', X(p)); cross.setAttribute('cy', Y(o));
   for (const d of dots) d.c.setAttribute('fill', near.has(d.ids[0]) ? 'var(--moon)' : `var(${d.solid ? '--solid' : '--gas'})`);
 }
-const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pick(); };
+const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pickAir(); };
 // A mouse drags at once. A finger must tap or move sideways, because moving up or down scrolls the page.
 let from = null, held = false; map.onpointerdown = e => { from = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
 map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = map.onpointercancel = () => { from = null; }; map.onclick = e => {
@@ -47,7 +47,8 @@ function pick() {
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
   if (ring) paint(); shown = 10; list(); try { history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); } catch { /* some browsers limit how often a page may do this; the link catches up at the next step */ }
 }
-kpa.oninput = o2.oninput = pick; keepOnSwipe(kpa, pick); keepOnSwipe(o2, pick); document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
+const pickAir = () => { if (only) show($('pick').children[0]); pick(); };
+kpa.oninput = o2.oninput = pickAir; keepOnSwipe(kpa, pickAir); keepOnSwipe(o2, pickAir); document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pickAir(); }; });
 
 /* ---------- every test ---------- */
 const HEAD = [...document.querySelectorAll('th')].map(t => t.textContent), nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };

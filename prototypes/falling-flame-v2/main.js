@@ -13,7 +13,7 @@ import { baked, wear, light, glb, hdr, earth, stars, clampLight, scales } from '
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:9/10),(max-width:760px) and (max-aspect-ratio:13/10)'), small = tall.matches, // the same line as in index.html
   K = 4; // K: scene units per metre indoors
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), powerPreference: 'high-performance' }); }
-catch { document.getElementById('wait').textContent = 'This browser can’t draw the pictures. The words, the numbers and the map on the data page still work.'; air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
+catch { const w = document.getElementById('wait'); w.style.position = 'absolute'; w.textContent = 'This browser can’t draw the pictures. The words, the numbers and the map on the data page still work.'; air({ T: window.TESTS, near: { array: new Float32Array(window.TESTS.length) } }, true); throw new Error('No WebGL here: the words, numbers and sliders still work.'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
 const cam = new THREE.PerspectiveCamera(32, 1, .05, 2000);
@@ -92,7 +92,8 @@ const axes = document.getElementById('axes'), labels = [...[100, 200, 300].map(v
 const v3 = new THREE.Vector3(), copies = [...document.querySelectorAll('.copy')], ptr = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; } });
 let W, H, phone, clock = 0; const heart = new THREE.Vector2(.5, .5), h3 = new THREE.Vector3();
-function size() { W = innerWidth; H = innerHeight; phone = tall.matches; for (const l of labels) if (l.py) l.y = phone ? l.py : l.wy; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (H < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
+// The page is 19 small screens tall, so page.offsetHeight / 19 is the height the words are laid out in, also while a phone's address bar is hidden.
+function size() { W = innerWidth; H = innerHeight; phone = tall.matches; for (const l of labels) if (l.py) l.y = phone ? l.py : l.wy; renderer.setSize(W, H, false); composer.setSize(W, H); cam.aspect = W / H; dots.U.sc.value.set(phone ? 3.2 : Math.min(5.2, 3.1 * W / H), phone ? (page.offsetHeight / 19 < 741 ? 1.75 : 2.35) : 4.1); dots.U.k.value = phone ? .8 : 1; dots.U.ph.value = finish.uniforms.ph.value = +phone; mark.children[0].scale.set(25 / 160 * dots.U.sc.value.x, 5 / 45 * dots.U.sc.value.y, 1); }
 // Turning a phone or resizing a window keeps the reader in the same scene. The page is measured in screens, so remember the share of it, not the pixels.
 const page = document.querySelector('main'); let tallness = page.offsetHeight, share = 0; addEventListener('scroll', () => { if (page.offsetHeight === tallness) share = scrollY / tallness; }, { passive: true });
 addEventListener('resize', () => { size(); const h = page.offsetHeight; if (h !== tallness) { const at = share; tallness = h; ScrollTrigger.refresh(); share = at; scrollTo(0, at * h); } }); size();
