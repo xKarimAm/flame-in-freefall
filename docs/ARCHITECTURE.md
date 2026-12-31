@@ -51,7 +51,7 @@ One trap: three.js reuses a compiled shader for materials whose patch function h
 | `node drive.mjs <prefix>` | The nearest test matches a separate count, and prints the frame time |
 | `node edge.mjs` | No 3D, a slow card, reduced motion, broken link values, search |
 | `node phone.mjs` | Thumb scrolling, tapping and dragging on the map, turning the phone, a split screen, a blocked 3D library and a slow connection |
-| `node layout.mjs` | At 20 window sizes, checks that no text lies on other text, and that every stop of the Tab key is visible |
+| `node layout.mjs` | At 25 window sizes, five of them phones with the address bar hidden, checks that no text lies on other text, and that every stop of the Tab key is visible |
 | `node smooth.mjs` | Scrolls the story at reading speed and lists every pause over 40 ms and the brightness along the way |
 
 They need the page on port 4200, or another address in `SITE`, and the browser helper from the taste-skill plugin.
