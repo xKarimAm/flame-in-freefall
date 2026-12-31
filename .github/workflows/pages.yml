@@ -1,5 +1,5 @@
 name: pages
-# Deploys the static web build to GitHub Pages on every push to main.
+# On every push to main: the story goes to the main address, the hackathon version to /hackathon/.
 on:
   push: {branches: [main]}
   workflow_dispatch:
@@ -14,8 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: cd web && npm ci && npm run build
+      - run: |
+          mkdir -p site/hackathon
+          cp -r web/dist/. site/hackathon/
+          cd prototypes/falling-flame-v2
+          cp -r index.html data.html data.css data.js data-page.js main.js share.jpg js assets ../../site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: {path: web/dist}
+        with: {path: site}
       - id: d
         uses: actions/deploy-pages@v4

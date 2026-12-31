@@ -1,15 +1,15 @@
 # Architecture
 
-Firebreak is static files. There is no server, no account and no tracking code. The live site is `web/`. The new draft is `prototypes/falling-flame-v2/`, and version 1 will move it into `web/`.
+Firebreak is static files. There is no server, no account and no tracking code. The live site is `prototypes/falling-flame-v2/`. The hackathon version is `web/`, published at `/hackathon/`. `.github/workflows/pages.yml` puts both online on every push to `main`.
 
 ## From NASA to one table
 
 1. `data/psi-snapshot/` holds the public PSI files as they were on 2026-11-14.
 2. `pipeline/` reads each file, converts oxygen to percent and pressure to kPa, and writes `data/build/tests.json`. Each row keeps its file, row and link. A cell that cannot be read becomes `null`, in most cases with a note.
 3. `contracts/` holds the JSON Schema for every built file. The tests check the built data against it.
-4. `prototypes/falling-flame-v2/build-data.py` makes the small `data.js` that the draft loads. It stops if a count used in the story has changed.
+4. `prototypes/falling-flame-v2/build-data.py` makes the small `data.js` that the live site loads. It stops if a count used in the story has changed.
 
-## The draft
+## The live site
 
 | File | What it does |
 |---|---|

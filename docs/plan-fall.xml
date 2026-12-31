@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Build plan for the new Firebreak story. Replaces docs/plan.xml, which is finished history. Contracts win over this file. -->
-<plan project="Firebreak: the fall" status="APPROVED, WAITING FOR THE DRAFT 2 CHECK" approved="Karim, 2026-12-31: Okay, you can go ahead with the build plan. Let's check it for now." design="docs/design/FALL.md" repo="E:\flame-in-freefall">
+<plan project="Firebreak: the fall" status="CLOSED: DRAFT 2 SHIPPED AS THE LIVE SITE, THE REBUILD IN web/ WAS DROPPED" approved="Karim, 2026-12-31: Okay, you can go ahead with the build plan. Let's check it for now." design="docs/design/FALL.md" repo="E:\flame-in-freefall">
   <gate>Karim approved the plan, then asked for a second draft first. At 03:07 they approved its look and said: "by tomorrow morning I'll check it. If it's good, then we'll go to start preparing for version 1". No production code in web/ before that check.</gate>
 
   <changed-since-approval note="Karim sees these at the morning check">

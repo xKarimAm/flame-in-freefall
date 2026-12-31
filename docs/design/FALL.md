@@ -1,6 +1,6 @@
 # The fall: design for the new Firebreak story
 
-Status: the look is approved. Karim, 2026-12-31 03:07: "these look absolutely amazing. The only thing I would care about is getting a story out of the data that actually complements the visuals". They check draft 2 before version 1 starts, so nothing here is built in `web/` yet.
+Status: the look is approved. Karim, 2026-12-31 03:07: "these look absolutely amazing. The only thing I would care about is getting a story out of the data that actually complements the visuals". On 2026-12-31 at 13:10 Karim approved the result and it became the live site as it is. The section "Structure" below describes a rebuild in `web/` that was dropped.
 Draft 2: `prototypes/falling-flame-v2/`. Draft 1: `prototypes/falling-flame/`. Build plan: `docs/plan-fall.xml`.
 
 This design replaces the look in `docs/design/DESIGN.md` and the 18 story pages in `docs/STORY.md`. The data rules in `AGENTS.md` and `contracts/` stay as they are.

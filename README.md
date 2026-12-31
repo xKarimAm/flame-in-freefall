@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/firebreak-fall.webp" alt="Scrolling through Firebreak: a candle flame, the Apollo 1 capsule, a round blue flame over the Earth, NASA's combustion rack, the glovebox, a cargo ship, 1,883 small flames going out until 42 are left, and an empty Moon base." width="100%" />
+<img src="docs/assets/firebreak-fall.webp" alt="Scrolling through Firebreak: a candle flame, the Apollo 1 capsule, a round blue flame over the Earth, NASA's combustion rack, the glovebox, a cargo ship, 1,883 small lights going out until 42 are left, and an empty Moon base." width="100%" />
 
 # Firebreak
 
@@ -11,14 +11,14 @@
 [![three.js r188](https://img.shields.io/badge/three.js-r188-111?style=flat-square&logo=threedotjs&logoColor=white)](prototypes/falling-flame-v2/main.js)
 [![Models: Blender](https://img.shields.io/badge/models-Blender_5.3-e87d0d?style=flat-square&logo=blender&logoColor=white)](prototypes/falling-flame-v2/blender/)
 [![TypeScript + Vite](https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white)](web/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square)](LICENSE)
 [![Python with uv](https://img.shields.io/badge/Python-uv-3776ab?style=flat-square&logo=python&logoColor=white)](pipeline/)
 
-[The story in the data](#the-story-in-the-data) · [Run it](#run-it) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Design](docs/design/FALL.md) · [Live hackathon version](https://xkarimam.github.io/flame-in-freefall/)
+[The story in the data](#the-story-in-the-data) · [Run it](#run-it) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Design](docs/design/FALL.md) · [Hackathon version](https://xkarimam.github.io/flame-in-freefall/hackathon/)
 
 </div>
 
-> [!NOTE]
-> The pictures here show **draft 2** of a new version, in [`prototypes/falling-flame-v2/`](prototypes/falling-flame-v2/). The live site still shows the version built for NASA Space Apps 2026, challenge #7 "Flame in Freefall". Version 1 will bring the draft into [`web/`](web/).
+### [Open Firebreak](https://xkarimam.github.io/flame-in-freefall/)
 
 ## The story in the data
 
@@ -26,8 +26,10 @@ You scroll, and a flame falls through the places where NASA burned things. Every
 
 | | |
 |---|---|
+| <img src="docs/assets/one-test.jpg" alt="A round blue flame with four facts around it: a drop of methanol, 21% oxygen, 101 kPa, 19.5 seconds"> | **One** test, up close: a drop of methanol that burned for 19.5 seconds in 2011. Every light in the story is a row of measurements like this. |
 | <img src="docs/assets/rack.jpg" alt="The combustion rack with its lid open, a blue flame inside and small blue flames around it"> | **1,029** records come from the combustion rack, a sealed chamber where NASA sets the oxygen and the pressure. The fuel was always a gas or drops of liquid. |
 | <img src="docs/assets/glovebox.jpg" alt="The glovebox with a flame around a rod and small amber flames"> | **250** tested cloth, plastic and wax in the glovebox. The highest starting oxygen listed is 22.2%, close to the air you breathe. |
+| <img src="docs/assets/cargo-ship.jpg" alt="A cargo ship over the Earth with its side open and a flat blue flame inside"> | **17** ran on cargo ships after they left the station with nobody on board. Thirteen are burn tests, on pieces up to 94 cm long. Four are checks of the airflow. |
 | <img src="docs/assets/forty-two.jpg" alt="A dark chart with one yellow ring holding 42 tests"> | Only **1,009** list both oxygen and pressure, and no test of cloth, plastic or wax is among them. **42** of those are near the air NASA is targeting for long Moon stays. |
 | <img src="docs/assets/moon.jpg" alt="A lit Moon base with an empty dashed ring where a flame would be"> | **0** ran in Moon gravity. |
 
@@ -41,17 +43,17 @@ Set a pressure and an oxygen level, or drag on the map. The page counts the test
 
 ## Run it
 
-**The new draft** needs Python for a local web server and nothing else:
+**Firebreak** needs Python for a local web server and nothing else:
 
 ```bash
-git clone -b release/fall https://github.com/xKarimAm/flame-in-freefall.git
+git clone https://github.com/xKarimAm/flame-in-freefall.git
 cd flame-in-freefall/prototypes/falling-flame-v2
 python -m http.server 4200
 ```
 
 Open http://localhost:4200. It loads three.js, GSAP and the fonts from public CDNs, so it needs a connection.
 
-**The live site** needs Node 22:
+**The hackathon version** needs Node 22:
 
 ```bash
 cd web
@@ -71,8 +73,8 @@ flowchart LR
   Cur["data/curated<br/>every entry has a URL"] --> Build
   Pipe --> Build["data/build/tests.json<br/>1,883 rows"]
   Contracts["contracts/<br/>JSON Schema"] -. checks .-> Build
-  Build --> Web["web/<br/>live site"]
-  Build --> Draft["falling-flame-v2/<br/>new draft"]
+  Build --> Web["web/<br/>hackathon version"]
+  Build --> Draft["falling-flame-v2/<br/>live site"]
   Photos["NASA photographs"] --> Blender["Blender scripts<br/>models and baked light"]
   Blender --> Draft
 ```
@@ -83,9 +85,9 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 
 | Path | Why it exists |
 |---|---|
-| [`prototypes/falling-flame-v2/`](prototypes/falling-flame-v2/) | The new draft: the story, the data screen, the 3D models and the Blender scripts that make them. |
-| [`prototypes/falling-flame/`](prototypes/falling-flame/) | Draft 1, kept to compare. |
-| [`web/`](web/) | The live site: Vite, TypeScript, SVG and three.js. |
+| [`prototypes/falling-flame-v2/`](prototypes/falling-flame-v2/) | The live site: the story, the data screen, the 3D models and the Blender scripts that make them. |
+| [`prototypes/falling-flame/`](prototypes/falling-flame/) | The first draft, kept to compare. |
+| [`web/`](web/) | The hackathon version: Vite, TypeScript, SVG and three.js. Published at `/hackathon/`. |
 | [`pipeline/`](pipeline/) | Turns the NASA snapshot into one table. It keeps the file and row of every number. |
 | [`contracts/`](contracts/) | The shapes the pipeline and the site agree on, the distance rule, and real sample rows for the tests. |
 | [`data/`](data/) | The NASA snapshot, the hand-checked facts and the built files. |
@@ -98,13 +100,13 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 - A value that NASA's table leaves out is shown as "Not listed". A range or a note is shown as NASA wrote it. Nothing is guessed.
 - A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
-- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the live site. The draft has its own browser checks: `check.mjs`, `drive.mjs` and `edge.mjs`.
+- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs` and `smooth.mjs`.
 
 ## What is not done
 
-- The draft is not deployed and has not been tried on a real phone, a slow graphics card, Firefox, Safari or a screen reader. A slow card was only simulated.
+- It has not been tried on a real phone, a slow graphics card, Firefox, Safari or a screen reader. A slow card was only simulated.
 - The first visit downloads about 19 MB, most of it 3D models and light.
-- The draft is in English only. The live site has English, Spanish and Hindi.
+- It is in English only. The hackathon version has English, Spanish and Hindi.
 - Saffire VI burned cloth and plastic close to Moon-base air. NASA published it in a paper, and we found no table for it in the archive, so it is not in the counts. The data screen marks it.
 
 ## Sources and credits
@@ -115,10 +117,14 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 - The rack, glovebox, capsule, cargo ship and Moon base are our own models. They are drawings, not to scale.
 - NASA does not endorse this project. No NASA logo is used.
 
+## Licence
+
+Our code and models are [MIT](LICENSE). NASA's files and the Earth maps keep their own terms, listed above.
+
 ## Use of AI
 
 This project was built with AI tools.
 
 - **Hackathon version:** planned and reviewed by a Claude orchestrator, coded by Claude Sonnet and Muse Spark.
-- **New draft:** designed, modelled and coded with Claude Code (Opus), directed by Karim.
-- **Text on the live site:** the 22 investigation summaries (`claude-sonnet-5-5`), the story library lines and the translations (`muse-spark-1.3-contributor`) carry the model and time, and the site labels the summaries as AI. The draft shows none of this text.
+- **This version:** designed, modelled and coded with Claude Code (Opus), directed by Karim.
+- **Text in the hackathon version:** the 22 investigation summaries (`claude-sonnet-5-5`), the story library lines and the translations (`muse-spark-1.3-contributor`) carry the model and time, and the site labels the summaries as AI. This version shows none of that text.

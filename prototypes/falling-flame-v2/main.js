@@ -1,4 +1,4 @@
-// THROWAWAY PROTOTYPE, draft 2. The flame stays at the centre of the world and the places change around it.
+// The flame stays at the centre of the world and the places change around it.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
