@@ -19,7 +19,7 @@ Firebreak is static files. There is no server, no account and no tracking code. 
 | `js/world.js` | Loads the models and mixes their baked light. Also the Earth and the stars. |
 | `js/dots.js` | 1,883 instanced flames, one per record. |
 | `js/air.js` | The distance rule and the sliders. The data screen uses the same rule. |
-| `data.html`, `data.css`, `data-page.js` | The data screen. It loads no 3D. The chosen air travels in the link: `data.html?kpa=56.5&o2=34`. |
+| `data.html`, `data.css`, `data-page.js` | The data screen. It loads no 3D. The chosen air, filters, sort and search travel in the link: `data.html?kpa=56.5&o2=34&near=1&kind=gas&out=self-extinguished&where=rack&sort=-burn&q=butane`. A minus before the column sorts from high to low. |
 
 ### Light
 
@@ -52,6 +52,7 @@ One trap: three.js reuses a compiled shader for materials whose patch function h
 | `node edge.mjs` | No 3D, a slow card, reduced motion, broken link values, search |
 | `node phone.mjs` | Thumb scrolling, tapping and dragging on the map, turning the phone, a split screen, a blocked 3D library and a slow connection |
 | `node layout.mjs` | At 25 window sizes, five of them phones with the address bar hidden, checks that no text lies on other text, and that every stop of the Tab key is visible |
+| `node table.mjs` | On the data page, every filter and sort gives the right tests, the link brings the same view back, and nothing that stays on screen covers a row in use |
 | `node smooth.mjs` | Scrolls the story at reading speed and lists every pause over 40 ms and the brightness along the way |
 
 They need the page on port 4200, or another address in `SITE`, and the browser helper from the taste-skill plugin.

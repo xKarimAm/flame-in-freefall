@@ -37,9 +37,9 @@ You scroll, and a flame falls through the places where NASA burned things. Every
 
 ## Ask your own question
 
-<img src="docs/assets/data-screen.jpg" alt="The data screen: sliders for pressure and oxygen, 42 tests near the chosen air, and a map of the tests that list an oxygen level. Amber dots stand in a column on the left because NASA's tables list no pressure for them." width="100%">
+<img src="docs/assets/data-screen.jpg" alt="The data screen: sliders for pressure and oxygen, 42 tests near the chosen air, and a map of the tests that list an oxygen level. Amber dots stand in a column on the left because NASA's tables list no pressure for them. Under the map, a table of every test with filters and sortable columns." width="100%">
 
-Set a pressure and an oxygen level, or drag on the map. The page counts the tests near that air, lists them, and links each one to its investigation at NASA. Below the map, the page explains how to read it and what each word means. The amber column on the left holds cloth, plastic and wax. NASA's tables list no pressure for them, so they cannot be placed.
+Set a pressure and an oxygen level, or drag on the map. The page counts the tests near that air and can list them. Below the map is a table of all 1,883 tests. Sort it by any column, filter it by fuel type, outcome and place, or search it. Each row links to its investigation at NASA, and the page's address keeps the view you chose. A guide under the table explains the map and each word. The amber column on the left holds cloth, plastic and wax. NASA's tables list no pressure for them, so they cannot be placed.
 
 ## Run it
 
@@ -100,7 +100,7 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 - A value that NASA's table leaves out is shown as "Not listed". A range is shown as a range. An oxygen note that is not a number, such as RAMP, is shown as "Not listed", and a burn time NASA calls "Insignificant" is shown in that word. Nothing is guessed.
 - A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
-- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs` and `smooth.mjs`.
+- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs`, `smooth.mjs` and `table.mjs`.
 
 ## What is not done
 

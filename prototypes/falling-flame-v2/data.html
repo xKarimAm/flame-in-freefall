@@ -6,18 +6,30 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500&display=swap">
 <link rel="stylesheet" href="data.css"></head>
 <body>
-<header><a class="brand" href="index.html">Firebreak</a><a href="index.html">The story</a></header>
+<header><a class="brand" href="index.html">Firebreak</a><nav aria-label="Page"><a class="map-link" href="#map-top">Map</a><a href="#tests">Tests</a><a href="#read">Guide</a><a href="#sources">Sources</a><a href="index.html">Story</a></nav></header>
 <main>
-<section class="air">
+<section class="air" id="map-top">
   <div class="ask">
-    <h1><span id="n" aria-live="polite"></span> tests near this air</h1>
-    <p>Each dot on the map is one or more of NASA’s tests. Slide to an air, or drag the ring, and see which tests came close.</p>
+    <h1><span id="n" aria-live="polite"></span> <span id="nw">tests near this air</span></h1>
+    <p>Every dot is one or more of NASA’s tests. Slide to an air, or drag the ring.</p>
     <div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"></div>
     <div class="row"><button data-p="56.5" data-o="34">Moon-base air</button><button data-p="101.5" data-o="21">Station air</button></div>
-    <div id="kinds"></div>
+    <p id="kinds"></p>
     <p id="jet"></p>
+    <button id="these"></button>
   </div>
-  <svg id="map" role="img"></svg>
+  <div class="plot"><svg id="map" role="img"></svg>
+    <ul class="key"><li><i style="--c:var(--gas)"></i>Gas or liquid fuel</li><li><i style="--c:var(--solid)"></i>Cloth, plastic, wax</li><li><i class="hollow"></i>From a paper, not counted</li><li><i class="ring"></i>Your air</li></ul></div>
+</section>
+<section class="tests" id="tests">
+  <div class="stick" id="stick">
+    <div class="bar" id="bar"><h2 id="every">Every test</h2><button id="open" aria-expanded="false" aria-controls="tools">Filter and sort</button>
+      <div id="tools"><button id="near" aria-pressed="false">Near this air</button><select id="sort" aria-label="Sort by"><option value="">Closest first</option></select><select id="kind" aria-label="Fuel type"><option value="">Any fuel type</option></select><select id="out" aria-label="Outcome"><option value="">Any outcome</option></select><select id="where" aria-label="Where"><option value="">Anywhere</option></select><input id="find" type="search" placeholder="Fuel or test" aria-label="Find a fuel or a test"><button id="clear">Clear</button></div>
+    </div>
+    <div class="status" id="status"><p id="count" role="status"></p><button id="next">Show more</button><button id="less">Show less</button></div>
+  </div>
+  <table role="table" aria-label="Every test"><thead role="rowgroup"><tr role="row"><th scope="col"><button data-k="test">Test</button></th><th scope="col"><button data-k="fuel">Fuel</button></th><th scope="col" class="r"><button data-k="o2">Oxygen</button></th><th scope="col" class="r"><button data-k="kpa">Pressure</button></th><th scope="col"><button data-k="out">What happened</button></th><th scope="col" class="r"><button data-k="burn">Burned for</button></th></tr></thead><tbody id="rows" role="rowgroup"></tbody></table>
+  <button id="more">Show more</button> <button id="less2">Show less</button>
 </section>
 <section id="read">
   <h2>How to read the map</h2>
@@ -42,11 +54,6 @@
     <div><dt>PMMA, SIBAL, Nomex, Kapton</dt><dd>PMMA is acrylic, a hard clear plastic. SIBAL is a cloth of cotton and fibreglass. Nomex is a cloth made to resist fire. Kapton is a plastic film that stands heat.</dd></div>
     <div><dt>PSI-159#128</dt><dd>Investigation 159 in NASA’s library, then our count of the row in its tables.</dd></div>
   </dl>
-</section>
-<section class="tests">
-  <div class="bar"><h2>Every test</h2><div class="row" id="pick" role="group" aria-label="Show"></div><input id="find" type="search" placeholder="Fuel or test" aria-label="Find a fuel or a test"></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Every test"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Test</th><th scope="col">Fuel</th><th scope="col" class="r">Oxygen</th><th scope="col" class="r">Pressure</th><th scope="col">What happened</th><th scope="col" class="r">Burned for</th></tr></thead><tbody id="rows" role="rowgroup"></tbody></table></div>
-  <button id="more">Show more</button>
 </section>
 <section id="sources">
   <h2>Sources</h2>
