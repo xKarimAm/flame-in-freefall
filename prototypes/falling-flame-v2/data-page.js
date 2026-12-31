@@ -1,0 +1,54 @@
+// The data screen: one air, the tests near it, and every test behind it.
+import { nearest } from './js/air.js';
+const $ = i => document.getElementById(i), T = window.TESTS, kpa = $('kpa'), o2 = $('o2'), q = new URLSearchParams(location.search);
+const KIND = [['Gas', '--gas'], ['Droplets', '--gas'], ['Cloth, plastic', '--solid'], ['Smoke', '--soft']];
+const SAID = { 'self-extinguished': 'Went out by itself', extinction: 'Went out', 'flow-terminated': 'Fuel flow stopped', disruption: 'Droplet broke up', completion: 'Burned to the end', burned: 'Burned', 'no-ignition': 'Did not light' };
+for (const [k, el] of [['kpa', kpa], ['o2', o2]]) { const v = parseFloat(q.get(k)); if (Number.isFinite(v)) el.value = Math.min(+el.max, Math.max(+el.min, v)); }
+let near = new Set, order = [], kind = null, onlyNear = true, shown = 10;
+
+/* ---------- map ---------- */
+const NS = 'http://www.w3.org/2000/svg', map = $('map'), el = (n, a, p = map, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.append(e); return e; };
+const cells = new Map; for (const [i, r] of T.entries()) if (r[2] !== null) { const k = r[1] + '|' + r[2] + '|' + (r[7] === 2); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); }
+let X, Y, X0, dots = [], ring, cross, tag;
+function draw() {
+  map.replaceChildren(); const w = map.clientWidth, h = map.clientHeight, m = { l: 44, r: 14, t: 26, b: 40 }, strip = w < 600 ? 46 : 92, x0 = X0 = m.l + strip + 26;
+  X = v => x0 + v / 345 * (w - x0 - m.r); Y = v => h - m.b - (v - 8) / 94 * (h - m.b - m.t); map.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  for (const v of [21, 40, 60, 80, 100]) { el('line', { class: 'grid', x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) }); el('text', { x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end' }, map, v + '%'); }
+  for (const v of [100, 200, 300]) el('text', { x: X(v), y: h - 12, 'text-anchor': 'middle' }, map, v + ' kPa');
+  el('text', { x: m.l + strip / 2, y: h - 12, 'text-anchor': 'middle' }, map, strip > 60 ? 'No pressure' : 'None'); el('text', { class: 'big', x: m.l, y: 14 }, map, 'Oxygen'); if (strip > 60) el('text', { class: 'big', x: w - m.r, y: h - 12, 'text-anchor': 'end' }, map, 'Pressure');
+  dots = []; const pile = {};
+  for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
+    if (r[1] === null) { const row = Math.round(r[2] * 2.5); pile[row] = (pile[row] ?? -1) + 1; const k = pile[row], step = strip > 60 ? 9 : 6; x = m.l + strip / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step; } else x = X(r[1]);
+    const c = el('circle', { cx: x, cy: Y(r[2]), r: rad, fill: `var(${solid ? '--solid' : '--gas'})`, 'fill-opacity': .82 }); el('title', {}, c, `${ids.length} ${ids.length === 1 ? 'test' : 'tests'}, ${r[2]}% oxygen, ${r[1] === null ? 'pressure not recorded' : r[1].toFixed(1) + ' kPa'}`); dots.push({ c, ids, solid }); }
+  for (const [n, p, o] of window.PAPER.points) el('title', {}, el('circle', { cx: X(p), cy: Y(o), r: 5, fill: 'none', stroke: 'var(--solid)', 'stroke-width': 2 }), `${n}, ${o}% oxygen, ${p} kPa, from a paper`);
+  ring = el('ellipse', { fill: 'none', stroke: 'var(--moon)', 'stroke-width': 2.5 }); cross = el('circle', { r: 4, fill: 'var(--moon)' }); paint();
+}
+function paint() {
+  const p = +kpa.value, o = +o2.value; for (const [k, v] of Object.entries({ cx: X(p), cy: Y(o), rx: X(25) - X(0), ry: Y(0) - Y(5) })) ring.setAttribute(k, v); cross.setAttribute('cx', X(p)); cross.setAttribute('cy', Y(o));
+  for (const d of dots) d.c.setAttribute('fill', near.has(d.ids[0]) ? 'var(--moon)' : `var(${d.solid ? '--solid' : '--gas'})`);
+}
+const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pick(); };
+map.onpointerdown = e => { if (e.pointerType === 'touch') { drag(e); return; } map.setPointerCapture(e.pointerId); drag(e); map.onpointermove = drag; }; map.onpointerup = map.onpointercancel = () => { map.onpointermove = null; };
+
+/* ---------- the chosen air ---------- */
+function pick() {
+  const p = +kpa.value, o = +o2.value; $('kpaO').textContent = p.toFixed(1) + ' kPa'; $('o2O').textContent = o.toFixed(1) + '%';
+  const all = nearest(T, p, o, T.length), top = all.filter(x => x.d <= 1); near = new Set(top.map(x => x.i)); order = all.map(x => x.i); $('n').textContent = top.length;
+  $('kinds').replaceChildren(...KIND.slice(0, 3).map(([name, c], k) => { const n = top.filter(x => x.r[7] === k).length, d = document.createElement('div'), i = document.createElement('i'); d.className = 'kind'; d.style.setProperty('--c', `var(${c})`); d.append(`${n} ${k === 0 ? 'gas' : k === 1 ? (n === 1 ? 'droplet' : 'droplets') : 'solid'}`, i); const show = Math.min(n, 120); for (let j = 0; j < (show || 1); j++) { const b = document.createElement('b'); if (!n) b.className = 'none'; i.append(b); } return d; }));
+  map.setAttribute('aria-label', `Oxygen against pressure for 986 tests. ${top.length} are near ${p} kilopascals and ${o} percent oxygen. Tests of cloth and plastic have no recorded pressure; their highest oxygen is 22.2 percent.`);
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
+  history.replaceState(null, '', `?kpa=${p}&o2=${o}${location.hash}`); if (ring) paint(); shown = 10; list();
+}
+kpa.oninput = o2.oninput = pick; document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { kpa.value = b.dataset.p; o2.value = b.dataset.o; pick(); }; });
+
+/* ---------- every test ---------- */
+const nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not recorded'; return s; };
+function list() {
+  const f = $('find').value.trim().toLowerCase(), seen = new Set(order), ids = [...order, ...T.keys().filter(i => !seen.has(i))].filter(i => (!onlyNear || f || kind !== null || near.has(i)) && (kind === null || T[i][7] === kind) && (!f || `${T[i][3]} ${T[i][4] ?? ''}`.toLowerCase().includes(f)));
+  $('rows').replaceChildren(...ids.slice(0, shown).map(i => { const r = T[i], tr = document.createElement('tr'); tr.style.setProperty('--c', near.has(i) ? 'var(--moon)' : `var(${KIND[r[7]][1]})`); const a = document.createElement('a'); a.href = r[6]; a.textContent = r[3];
+    for (const [v, c] of [[a], [r[4]], [r[2] === null ? null : r[2].toFixed(1) + '%', 'r'], [r[1] === null ? null : r[1].toFixed(1) + ' kPa', 'r'], [SAID[r[8]]], [r[9] === null ? null : r[9] + ' s', 'r']]) { const td = document.createElement('td'); if (c) td.className = c; td.append(v ?? nil()); tr.append(td); } return tr; }));
+  $('more').hidden = ids.length <= shown; if (!ids.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = f ? 'No test matches.' : 'No test burned near this air.'; tr.append(td); $('rows').append(tr); }
+}
+for (const [name, k] of [['Near this air', null], ...KIND.map(([n], k) => [n, k])]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', k === null); b.onclick = () => { kind = k; onlyNear = k === null; shown = 10; $('pick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); }; $('pick').append(b); }
+$('find').oninput = () => { shown = 10; list(); }; $('more').onclick = () => { shown += 40; list(); };
+$('paper').href = window.PAPER.url; pick(); draw(); new ResizeObserver(draw).observe(map); window.__d = { T };

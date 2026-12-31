@@ -11,3 +11,7 @@ __pycache__/
 
 # taste-skill inspector output
 .taste-skill/
+
+# local browser captures and the error-recording copy of the draft page
+.playwright-mcp/
+prototypes/*/shot.html

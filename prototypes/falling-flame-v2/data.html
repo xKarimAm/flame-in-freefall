@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The data. Firebreak</title>
+<meta name="description" content="1,883 NASA fire tests from weightlessness, by the air they burned in.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500&display=swap">
+<link rel="stylesheet" href="data.css"></head>
+<body>
+<header><a class="brand" href="index.html">Firebreak</a><a href="index.html">The story</a></header>
+<main>
+<section class="air">
+  <div class="ask">
+    <h1><span id="n" aria-live="polite"></span> tests near this air</h1>
+    <div id="kinds"></div>
+    <div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"></div>
+    <div class="row"><button data-p="56.5" data-o="34">Moon-base air</button><button data-p="101.5" data-o="21">Station air</button></div>
+  </div>
+  <svg id="map" role="img"></svg>
+</section>
+<section class="tests">
+  <div class="bar"><h2>Every test</h2><div class="row" id="pick" role="group" aria-label="Show"></div><input id="find" type="search" placeholder="Fuel or test" aria-label="Find a fuel or a test"></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Every test"><table><thead><tr><th scope="col">Test</th><th scope="col">Fuel</th><th scope="col" class="r">Oxygen</th><th scope="col" class="r">Pressure</th><th scope="col">What happened</th><th scope="col" class="r">Burned for</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button id="more">Show more</button>
+</section>
+<section id="sources">
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://psi.nasa.gov">NASA Physical Sciences Informatics</a> holds all 1,883 test records. Every test above links to its record. All of them ran in microgravity.</li>
+    <li><b>Near</b> means inside the ring: 5 points of oxygen count the same as 25 kPa. It shows what was tested, not what would happen.</li>
+    <li><a id="paper">Saffire VI</a> burned cloth and plastic close to Moon-base air. NASA published it in a paper, so it is not in the archive and not in the count. The hollow marks show it.</li>
+    <li><a href="https://ntrs.nasa.gov/citations/20260002050">34% oxygen at 56.5 kPa</a> is the air NASA is targeting for long Moon stays.</li>
+    <li><a href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">Apollo 1</a>, NASA Safety and Mission Assurance.</li>
+    <li>The station model, the Moon terrain and the photographs our models follow are NASA's: <a href="https://images.nasa.gov/details/GRC-2006-C-00540">rack</a>, <a href="https://images.nasa.gov/details/iss040e086481">flame</a>, <a href="https://images.nasa.gov/details/iss047e152988">Cygnus</a>. The rack, glovebox, capsule, ship and Moon base are our drawings, not to scale. Earth maps: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized and merged.</li>
+  </ul>
+</section>
+</main>
+<script src="data.js"></script><script type="module" src="data-page.js"></script>
+</body></html>
