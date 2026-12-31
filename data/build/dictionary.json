@@ -139,7 +139,7 @@
     "field": "pressure_note",
     "type": "string",
     "unit": null,
-    "meaning": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2).",
+    "meaning": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2), or the starting pressure as 'pinit (atm) = <cell>' when the mean-pressure cell is empty.",
     "records": 1883,
     "non_null": 32
   },
