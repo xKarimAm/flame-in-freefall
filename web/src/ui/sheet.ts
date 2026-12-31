@@ -366,7 +366,7 @@ export function mountSheet(root: HTMLElement, ctx: Ctx): void {
     bar.append(filter("sheet-outcome", "ui.nearest.outcome", outcomeSelEl));
     plottedSelEl = select("sheet-plotted",
       [{ value: "all", text: t("ui.sheet.filter.all") },
-        { value: "plotted", text: t("ui.sheet.filter.plotted") },
+        { value: "plotted", text: t("ui.sheet.filter.placed") },
         { value: "unplaced", text: t("ui.sheet.filter.unplaced") }],
       store.get().filters.plotted, (v) => setFilter({ plotted: (v || "all") as PlottedFilter }));
     bar.append(filter("sheet-plotted", "ui.sheet.filter.placement", plottedSelEl));

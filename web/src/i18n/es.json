@@ -126,7 +126,7 @@
   "ui.nearest.not-placed.intro": "Estas pruebas con telas grandes son las más parecidas a una cabina, pero no se registró la presión, así que no están en el gráfico.",
   "ui.nearest.not-placed.others": "{n} otras pruebas no están colocadas.",
   "ui.outcome.extinction": "La llama se apagó",
-  "ui.outcome.disruption": "La llama se interrumpió",
+  "ui.outcome.disruption": "La gota se rompió",
   "ui.outcome.completion": "Terminó la prueba completa",
   "ui.outcome.self-extinguished": "Se apagó solo",
   "ui.outcome.burned": "Ardió",
