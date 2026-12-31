@@ -76,6 +76,19 @@ try {
   r = await run(`$('clear').click();document.querySelector('[data-p="101.5"]').click();return new Promise(f=>setTimeout(()=>f([$('near').textContent,$('n').textContent]),100))`);
   ok('station air has 265 near', same(r, ['Near this air 265', '265']), r.join(' '));
 
+  // every row word for word, its link and its colour, and the two sentences under the big number
+  const near42 = r => full(r) && dist(r) <= 1, none = 'Not listed', tint = ['--gas', '--gas', '--solid', '--soft', '--soft'];
+  const line = r => [r[3], plain(r[4]) || none, r[11] || (r[2] === null ? none : r[2].toFixed(1) + '%' + (r[10] ? ' in the jet' : '')), r[12] || (r[1] === null ? none : r[1].toFixed(1) + ' kPa'), SAID[r[8]] ?? none, r[9] === null ? r[13] || none : r[9] + ' s', r[6], `var(${near42(r) ? '--moon' : tint[r[7]]})`].join('|');
+  await go(); r = await run(`all();return [[...$('rows').rows].map(t=>[...[...t.cells].map(c=>c.textContent),t.querySelector('a').getAttribute('href'),t.style.getPropertyValue('--c')].join('|')),$('kinds').textContent,$('jet').textContent]`);
+  const wrong = closest.map(line).filter((l, k) => l !== r[0][k]); ok('all 1,883 rows say what the data says', r[0].length === 1883 && !wrong.length, wrong[0] ?? '');
+  ok('the lines under the number', r[1] === '29 gas, 13 droplets, 0 cloth, plastic or wax.' && r[2] === 'In 11 of them the oxygen came out of the burner, into fuel gas.', `${r[1]} ${r[2]}`);
+  // each choice alone lists exactly its tests, and the status line counts them
+  const ONE = { kind: ['gas', 'droplets', 'solid', 'smoke', 'checks'].map((v, k) => [v, r => r[7] === k]), out: [...Object.keys(SAID), 'unknown'].map(v => [v, r => r[8] === v]), where: [['rack', r => r[0] === 0], ['glovebox', r => r[0] === 1 || r[0] === 2], ['ship', r => r[0] === 3]] }, off = [];
+  for (const [s, list] of Object.entries(ONE)) for (const [v, is] of list) {
+    const want = closest.filter(is), gaps = want.filter(r => !full(r)).length, said = `${num(want.length)} of 1,883 tests` + (gaps === want.length ? '' : ', closest to this air first' + (gaps ? `, then ${num(gaps)} with no full air record` : ''));
+    r = await run(`pick('${s}','${v}');const o=[all(),count()];pick('${s}','');return o`); if (!same(r, [want.map(x => x[3]), said])) off.push(`${v}: ${r[1]} / ${said}`);
+  }
+  ok('each choice alone lists exactly its tests', !off.length, off.join(' | '));
   await go();
   r = await run(`pick('where','rack');$('near').click();const out=[];for(const s of ['kind','out','where']){for(const [v,n] of Object.entries(opt(s))){const was=$(s).value;pick(s,v);const got=+count().split(' ')[0].replace(/,/g,'');if(got!==n)out.push(s+' '+v+' '+n+' '+got);pick(s,was)}}const near=$('near').textContent;$('near').click();$('near').click();return [out,near,count()]`);
   ok('each choice gives the number it promises', !r[0].length && r[2].startsWith(r[1].replace('Near this air ', '') + ' of'), r[0].join('; ') || `${r[1]} / ${r[2]}`);
@@ -96,7 +109,7 @@ try {
   r = await run(`pick('kind','solid');pick('sort','kpa');$('clear').click();return [count(),$('find').value,$('kind').value,$('sort').value,$('clear').hidden,location.search]`);
   ok('clear resets everything', r[0].startsWith('1,883 tests, closest') && same(r.slice(1), ['', '', '', true, '?kpa=56.5&o2=34']), r.join(' | '));
   r = await run(`$('near').click();pick('kind','solid');const td=()=>document.querySelector('#rows td'),a=[td().childNodes[0].textContent,td().querySelector('button').textContent,count()];td().querySelector('button').click();a.push(count(),$('kind').value,$('near').getAttribute('aria-pressed'));type('zzzz');a.push(td().childNodes[0].textContent,td().querySelector('button').textContent);td().querySelector('button').click();a.push(count());return a`);
-  ok('empty states say why and offer the way out', same(r.slice(0, 8), ['No test near this air matches.', 'Look at every test', '0 of 1,883 tests', '263 of 1,883 tests', 'solid', 'false', 'No test matches.', 'Clear']) && r[8].startsWith('1,883 tests, closest'), r.join(' | '));
+  ok('empty states say why and offer the way out', same(r.slice(0, 8), ['No test near this air matches.', 'Look beyond this air', '0 of 1,883 tests', '263 of 1,883 tests', 'solid', 'false', 'No test matches.', 'Clear']) && r[8].startsWith('1,883 tests, closest'), r.join(' | '));
   r = await run(`const s=()=>[ids().length,$('next').hidden,$('less').hidden,$('more').hidden,$('more').textContent],a=[s()];$('next').click();a.push(s());scrollTo(0,9000);$('less').click();a.push(s(),Math.round($('tests').getBoundingClientRect().top));$('near').click();$('more').click();a.push(s());pick('kind','droplets');a.push(s().slice(0,4));return a`);
   ok('show more and show less', same([r[0], r[1], r[2], r[4], r[5]], [[25, false, true, false, 'Show 100 more'], [125, false, false, false, 'Show 100 more'], [25, false, true, false, 'Show 100 more'], [42, true, false, true, r[4][4]], [13, true, true, true]]) && r[3] === 56, JSON.stringify(r));
   r = await run(`$('clear').click();$('near').click();return [$('more').textContent]`); ok('the bottom button says how many it adds', r[0] === 'Show 17 more', r[0]);
@@ -111,12 +124,19 @@ try {
 
   // a dot in the column with no pressure, then the slider
   await go(); await run(`pick('sort','fuel');pick('kind','gas')`);
-  const dot = await run(`const c=[...document.querySelectorAll('#map circle')].filter(c=>c.querySelector('title')?.textContent.includes('no pressure')).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)[0],r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,parseInt(c.textContent)]`);
+  const dot = await run(`const c=[...document.querySelectorAll('#map circle')].filter(c=>{const r=c.getBoundingClientRect();return c.textContent.includes('no pressure')&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===c}).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)[0],r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,parseInt(c.textContent)]`);
   for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: dot[0], y: dot[1], button: 'left', clickCount: 1 });
   await sleep(400); r = await run(`return [count(),$('kind').value,$('sort').value,Math.round($('tests').getBoundingClientRect().top),$('clear').hidden]`);
   ok('a tapped dot lists its tests', r[0] === `${dot[2]} of 1,883 tests, by fuel, A to Z, from the dot you tapped` && same(r.slice(1), ['', 'fuel', 56, false]), r.join(' | '));
   r = await run(`pick('where','glovebox');$('kpa').value=60;$('kpa').dispatchEvent(new Event('input'));return new Promise(f=>setTimeout(()=>f([count(),$('where').value,$('sort').value]),300))`);
   ok('moving the air drops the dot, keeps filters and sort', same(r, ['837 of 1,883 tests, by fuel, A to Z', 'glovebox', 'fuel']), r.join(' | '));
+  // dots overlap, so a click on any part of a dot that shows must list that dot's tests, not a neighbour's
+  const cells = new Map; for (const x of T) if (x[1] === null && x[2] !== null) { const k = `${x[2]}|${x[7] === 2}`; cells.has(k) ? cells.get(k).push(x) : cells.set(k, [x]); }
+  const tip = ([x, ...rest]) => `${rest.length + 1} ${rest.length ? 'tests' : 'test'}, ${x[11] || x[2] + '%'} oxygen, ${x[12] || 'no pressure listed'} var(${x[7] === 2 ? '--solid' : '--gas'})`, behind = new Map([...cells.values()].map(c => [tip(c), c.map(x => x[3]).sort()]));
+  await go(); const spots = await run(`scrollTo(0,0);return [...document.querySelectorAll('#map > circle')].flatMap(c=>{const k=c.textContent+' '+c.getAttribute('fill'),r=c.getBoundingClientRect();if(!/no pressure|, 0 oxygen/.test(k)&&r.left>document.querySelector('#map ellipse').getBoundingClientRect().left)return [];for(let y=Math.floor(r.bottom);y>r.top;y--)for(let x=Math.floor(r.right);x>r.left;x--)if(document.elementFromPoint(x,y)===c)return [[x,y,k]];return []})`), other = [];
+  for (const [x, y, k] of spots.filter(s => behind.has(s[2]))) { await run(`scrollTo(0,0)`); for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); if (!same((await run(`return all()`)).sort(), behind.get(k))) other.push(k.split(' var')[0]); }
+  ok('a click on a dot with no pressure lists that dot', spots.filter(s => behind.has(s[2])).length > behind.size * .9 && !other.length, `${spots.filter(s => behind.has(s[2])).length} of ${behind.size} dots clicked, ${other.length} wrong`);
+
   await go(); r = await run(`$('these').click();return new Promise(f=>setTimeout(()=>f([count(),$('these').textContent,Math.round($('tests').getBoundingClientRect().top)]),200))`);
   ok('"List these 42" lists them', same(r, ['42 of 1,883 tests, closest to this air first', 'List these 42', 56]), r.join(' | '));
 
@@ -198,6 +218,15 @@ try {
   for (const x of [...Array(14).keys()].map(i => start[0] + (i + 1) * (370 - start[0]) / 14).concat(start[0] + 20)) { await finger('touchMove', x); await sleep(30); seenAir.push(await run(`return [+$('o2').value,${mapTop},$('n').textContent]`)); }
   await finger('touchEnd'); await p.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   ok('390: a sideways drag keeps the oxygen and the map in place', seenAir.every(x => Math.abs(x[0] - 34) <= .5 && x[1] === seenAir[0][1]) && seenAir.some(x => x[2] === '0'), `o2 ${[...new Set(seenAir.map(x => x[0]))]}, top ${[...new Set(seenAir.map(x => Math.round(x[1])))]}`);
+
+  // with motion on, a search typed far down the list must still end on its first result
+  await size(1440, 900); await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await go('#tests'); await sleep(900);
+  await run(`$('next').click();scrollBy({top:4000,behavior:'instant'})`); await sleep(300); const at2 = await run(`const r=$('find').getBoundingClientRect();return [r.left+20,r.top+r.height/2]`);
+  for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at2[0], y: at2[1], button: 'left', clickCount: 1 });
+  for (const c of 'acrylic') { await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: c, text: c }); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: c }); await sleep(80); }
+  await sleep(1500); r = await run(`return [Math.round(document.querySelector('#rows tr').getBoundingClientRect().top),$('stick').getBoundingClientRect().bottom,count()]`);
+  ok('motion on: a search typed far down shows its first result', r[0] >= r[1] - 1 && r[0] < 900 && r[2].startsWith(`${acrylic} of`), r.join(' '));
+  await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
   await size(1440, 900); await go('#sources'); await sleep(300); r = await run(`return [document.querySelector('#sources h2').getBoundingClientRect().top,document.querySelector('nav [aria-current]')?.textContent]`);
   ok('data.html#sources lands with the heading in view', r[0] >= 56 && r[0] < 900 && r[1] === 'Sources', r.join(' '));

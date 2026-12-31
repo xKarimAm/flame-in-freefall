@@ -19,12 +19,13 @@ $('find').value = q.get('q') ?? '';
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', map = $('map'), el = (n, a, p = map, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.append(e); return e; };
 const cells = new Map; for (const [i, r] of T.entries()) if (r[2] !== null) { const k = r[1] + '|' + r[2] + '|' + (r[7] === 2); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); }
+const tapped = q.get('dot') && [...cells.values()].find(ids => ids.some(i => T[i][3] === q.get('dot'))); if (tapped) only = new Set(tapped);
 let X, Y, X0, dots = [], ring, cross, tag;
 function draw() {
   map.replaceChildren(); const w = map.clientWidth, h = map.clientHeight, m = { l: 44, r: 14, t: 26, b: 62 }, strip = w < 600 ? 46 : 92, x0 = X0 = m.l + strip + 26;
   X = v => x0 + v / 345 * (w - x0 - m.r); Y = v => h - m.b - (v - 8) / 94 * (h - m.b - m.t); map.setAttribute('viewBox', `0 0 ${w} ${h}`);
   for (const v of [21, 40, 60, 80, 100]) { el('line', { class: 'grid', x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) }); el('text', { x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end' }, map, v + '%'); }
-  for (const v of [100, 200, 300]) el('text', { x: X(v), y: h - 36, 'text-anchor': 'middle' }, map, v + ' kPa');
+  for (const v of w < 300 ? [100, 300] : [100, 200, 300]) el('text', { x: X(v), y: h - 36, 'text-anchor': 'middle' }, map, v + ' kPa');
   el('text', { x: m.l + strip / 2, y: h - 36, 'text-anchor': 'middle' }, map, 'Not listed'); el('text', { class: 'big', x: m.l, y: 14 }, map, 'Oxygen'); el('text', { class: 'big', x: w - m.r, y: h - 10, 'text-anchor': 'end' }, map, 'Pressure');
   dots = []; const pile = {};
   for (const ids of [...cells.values()].sort((a, b) => b.length - a.length)) { const r = T[ids[0]], solid = r[7] === 2; let x, rad = 2.6 * Math.sqrt(1 + Math.log2(ids.length));
@@ -39,20 +40,22 @@ function paint() {
 }
 const drag = e => { const b = map.getBoundingClientRect(), p = (e.clientX - b.left - X0) / (X(345) - X0) * 345, o = 8 + (Y(8) - (e.clientY - b.top)) / (Y(8) - Y(102)) * 94; if (p < 0) return; kpa.value = p; o2.value = o; pickAir(); };
 // A mouse drags at once. A finger must tap or move sideways, because moving up or down scrolls the page.
-let from = null, held = false; map.onpointerdown = e => { from = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
+let from = null, began, held = false; map.onpointerdown = e => { from = began = e.clientX; held = e.pointerType === 'mouse'; map.setPointerCapture(e.pointerId); if (held) drag(e); };
 map.onpointermove = e => { if (from !== null && (held ||= Math.abs(e.clientX - from) > 8)) drag(e); }; map.onpointerup = map.onpointercancel = () => { from = null; }; map.onclick = e => {
   const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (x >= X0) { drag(e); return; }
-  const d = dots.filter(d => d.x < X0).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (Math.hypot(d.x - x, d.y - y) < 24) jump(d.ids); // no pressure, so no ring: list what is there
+  if (began - b.left >= X0) return; // the end of a drag that left the plot is not a tap on a dot
+  // the dot under the pointer, as dots overlap; otherwise the nearest
+  const hit = document.elementFromPoint(e.clientX, e.clientY), col = dots.filter(d => d.x < X0), d = col.find(d => d.c === hit) ?? col.sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (Math.hypot(d.x - x, d.y - y) < 24) jump(d.ids); // no pressure, so no ring: list what is there
 };
 
 /* ---------- the chosen air ---------- */
 function pick() {
   const p = +kpa.value, o = +o2.value; $('kpaO').textContent = p.toFixed(1) + ' kPa'; $('o2O').textContent = o.toFixed(1) + '%';
   const all = nearest(T, p, o, T.length), top = all.filter(x => x.d <= 1), n = top.length; near = new Set(top.map(x => x.i)); order = all.map(x => x.i); order.push(...[...T.keys()].filter(i => T[i][1] === null || T[i][2] === null));
-  $('n').textContent = num(n); $('nw').textContent = `${n === 1 ? 'test' : 'tests'} near this air`; const jet = top.filter(x => x.r[10]).length; $('jet').textContent = jet ? `In ${jet} of them the oxygen came out of the burner, into fuel gas.` : '';
+  $('n').textContent = num(n); $('nw').textContent = `${n === 1 ? 'test' : 'tests'} near this air`; const jet = top.filter(x => x.r[10]).length; $('jet').textContent = jet ? `In ${n === 1 ? 'this test' : `${jet} of them`} the oxygen came out of the burner, into fuel gas.` : '';
   const [gas, drop, solid] = [0, 1, 2].map(k => top.filter(x => x.r[7] === k).length); $('kinds').textContent = `${gas} gas, ${drop} ${drop === 1 ? 'droplet' : 'droplets'}, ${solid} cloth, plastic or wax.`;
   $('these').hidden = !n; $('these').textContent = n === 1 ? 'List this test' : `List these ${num(n)}`;
-  map.setAttribute('aria-label', `Oxygen against pressure for 1,009 tests. ${n} are near ${p} kilopascals and ${o} percent oxygen. NASA's tables list no pressure for tests of cloth, plastic and wax; their highest starting oxygen is 22.2 percent.`);
+  map.setAttribute('aria-label', `Oxygen against pressure for 1,009 tests. ${n} ${n === 1 ? 'is' : 'are'} near ${p} kilopascals and ${o} percent oxygen. NASA's tables list no pressure for tests of cloth, plastic and wax; their highest starting oxygen is 22.2 percent.`);
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && +b.dataset.o === o));
   nearCount();
   if (ring) paint();
@@ -63,10 +66,11 @@ kpa.oninput = o2.oninput = pickAir; keepOnSwipe(kpa, pickAir); keepOnSwipe(o2, p
 
 /* ---------- every test ---------- */
 const HEAD = [...document.querySelectorAll('th')].map(t => t.textContent), nil = () => { const s = document.createElement('span'); s.className = 'nil'; s.textContent = 'Not listed'; return s; };
-const NAME = T.map(r => plain(r[4])), HAY = T.map((r, i) => `${r[3]} ${r[4] ?? ''} ${NAME[i]} ${KIND[r[7]][0]}`.toLowerCase());
-const F = { near: i => !S.near || near.has(i), kind: i => !S.kind || KEY[T[i][7]] === S.kind, out: i => !S.out || T[i][8] === S.out, where: i => !S.where || ROOM[S.where][1].includes(T[i][0]), q: (i, f) => HAY[i].includes(f) };
+const NAME = T.map(r => plain(r[4])), NAMED = T.map((r, i) => `${r[3]} ${r[4] ?? ''} ${NAME[i]}`.toLowerCase()), HAY = NAMED.map((n, i) => `${n} ${KIND[T[i][7]][0].toLowerCase()}`);
+const F = { near: i => !S.near || near.has(i), kind: i => !S.kind || KEY[T[i][7]] === S.kind, out: i => !S.out || T[i][8] === S.out, where: i => !S.where || ROOM[S.where][1].includes(T[i][0]), q: (i, f, hay) => hay[i].includes(f) };
 // The tests that pass every filter but `skip`, so each choice can say how many it would give.
-const passing = skip => { const f = $('find').value.trim().toLowerCase(), t = Object.keys(F).filter(k => k !== skip); return order.filter(i => (!only || only.has(i)) && t.every(k => F[k](i, f))); };
+// The group name ("Cloth, plastic, wax") is searched only when no test number or fuel name has the typed words, so "wax" means wax.
+const passing = skip => { const f = $('find').value.trim().toLowerCase(), hay = NAMED.some(n => n.includes(f)) ? NAMED : HAY, t = Object.keys(F).filter(k => k !== skip); return order.filter(i => (!only || only.has(i)) && t.every(k => F[k](i, f, hay))); };
 const nearCount = () => { $('near').textContent = `Near this air ${num(passing('near').filter(i => near.has(i)).length)}`; };
 // Sorting: rows with a value, then rows with only words for it, then rows that list nothing, whichever way it runs.
 const VAL = { test: i => T[i][3], fuel: i => RANK[i], o2: i => T[i][2], kpa: i => T[i][1], out: i => SAID[T[i][8]] ?? null, burn: i => T[i][9] }, TEXT = { o2: 11, kpa: 12, burn: 13 };
@@ -85,7 +89,7 @@ function row(i) {
   return tr;
 }
 function empty() {
-  const tr = document.createElement('tr'), td = document.createElement('td'), b = document.createElement('button'), was = S.near; td.colSpan = 6; b.textContent = was ? 'Look at every test' : 'Clear';
+  const tr = document.createElement('tr'), td = document.createElement('td'), b = document.createElement('button'), was = S.near; td.colSpan = 6; b.textContent = was ? 'Look beyond this air' : 'Clear';
   b.onclick = () => { if (was) S.near = false; else reset(true); change(); $(narrow.matches ? 'open' : 'near').focus({ preventScroll: true }); }; td.append(was ? 'No test near this air matches.' : 'No test matches.', b); tr.append(td); return tr;
 }
 function list() {
@@ -108,13 +112,13 @@ function list() {
   const active = [S.near, S.kind, S.out, S.where, S.sort, only].filter(Boolean).length;
   $('clear').hidden = !active && !f; $('open').textContent = active ? `Filter and sort (${active})` : 'Filter and sort';
   for (const b of document.querySelectorAll('[data-k]')) { const th = b.closest('th'); if (S.sort.replace('-', '') === b.dataset.k) th.setAttribute('aria-sort', S.sort[0] === '-' ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort'); }
-  const u = new URLSearchParams({ kpa: +kpa.value, o2: +o2.value }); for (const [k, v] of Object.entries({ ...S, near: S.near ? 1 : '', q: f })) if (v) u.set(k, v);
+  const u = new URLSearchParams({ kpa: +kpa.value, o2: +o2.value }); for (const [k, v] of Object.entries({ ...S, near: S.near ? 1 : '', q: f, dot: only && T[only.values().next().value][3] })) if (v) u.set(k, v);
   try { if (`?${u}` !== location.search) history.replaceState(null, '', `?${u}${location.hash}`); } catch { /* some browsers limit how often a page may do this; the link catches up at the next step */ }
 }
 // If the first result is now hidden behind what is stuck, go back up to it.
 const change = () => {
   shown = 25; list();
-  if ($('rows').getBoundingClientRect().top < Math.max($('stick').getBoundingClientRect().bottom, document.querySelector('header').offsetHeight) + document.querySelector('thead').offsetHeight - 1) $('tests').scrollIntoView();
+  if ($('rows').getBoundingClientRect().top < Math.max($('stick').getBoundingClientRect().bottom, document.querySelector('header').offsetHeight) + document.querySelector('thead').offsetHeight - 1) $('tests').scrollIntoView({ behavior: 'instant' }); // typing cuts a smooth scroll short
 };
 const reset = sortToo => { only = null; S.near = false; S.kind = S.out = S.where = ''; if (sortToo) S.sort = ''; $('find').value = ''; };
 // From the map down to the table: the tests behind one dot, or the ones near the chosen air.
