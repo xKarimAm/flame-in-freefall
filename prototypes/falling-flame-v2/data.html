@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The data. Firebreak</title>
+<meta name="description" content="1,883 NASA fire and smoke test records from weightlessness, and the air each one lists.">
+<meta property="og:type" content="website"><meta property="og:title" content="The data. Firebreak"><meta property="og:description" content="1,883 NASA fire and smoke test records from weightlessness, and the air each one lists."><meta property="og:url" content="https://xkarimam.github.io/flame-in-freefall/data.html"><meta property="og:image" content="https://xkarimam.github.io/flame-in-freefall/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23b0628c' stroke='%234c8dff' stroke-width='6'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500&display=swap">
+<link rel="stylesheet" href="data.css"></head>
+<body>
+<header><a class="brand" href="index.html">Firebreak</a><a href="index.html">The story</a></header>
+<main>
+<section class="air">
+  <div class="ask">
+    <h1><span id="n" aria-live="polite"></span> tests near this air</h1>
+    <p>Each dot on the map is one or more of NASA’s tests. Slide to an air, or drag the ring, and see which tests came close.</p>
+    <div class="live"><label for="kpa">Pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="56.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="34"></div>
+    <div class="row"><button data-p="56.5" data-o="34">Moon-base air</button><button data-p="101.5" data-o="21">Station air</button></div>
+    <div id="kinds"></div>
+    <p id="jet"></p>
+  </div>
+  <svg id="map" role="img"></svg>
+</section>
+<section id="read">
+  <h2>How to read the map</h2>
+  <ul>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="var(--gas)"/><circle cx="56" cy="20" r="9" fill="var(--solid)"/></svg>Blue dots used gas or drops of liquid fuel. Amber dots used cloth, plastic or wax.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="16" cy="20" r="4" fill="var(--gas)"/><circle cx="54" cy="20" r="14" fill="var(--gas)"/></svg>A bigger dot means more tests at exactly the same oxygen and pressure.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><ellipse cx="32" cy="20" rx="27" ry="14" fill="none" stroke="var(--moon)" stroke-width="3"/><circle cx="32" cy="20" r="4" fill="var(--moon)"/></svg>The ring is the air you picked. Tests inside it turn yellow. Drag it, or tap the map.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="12" cy="20" r="5" fill="var(--solid)"/><circle cx="26" cy="20" r="5" fill="var(--solid)"/><circle cx="40" cy="20" r="5" fill="var(--solid)"/></svg>NASA’s tables list no pressure for cloth, plastic or wax, so those tests stand in a column on the left. Tap one to see what burned. One fuel drop is there too, because its row gives the pressure as 0.</li>
+    <li><svg viewBox="0 0 96 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="none" stroke="var(--solid)" stroke-width="3"/></svg>A hollow mark is Saffire VI, a cloth and plastic test NASA described in a paper. It is not in the count.</li>
+  </ul>
+  <h2>Words you will meet</h2>
+  <dl id="words">
+    <div><dt>Oxygen</dt><dd>The part of the air that fire uses. In the air around you it is 21%.</dd></div>
+    <div><dt>Pressure</dt><dd>How hard the air presses, in kilopascals (kPa). At the beach it is about 101 kPa. Moon-base air would be 56.5 kPa, like the air about 4,700 m up a mountain.</dd></div>
+    <div><dt>Gas test</dt><dd>A small flame fed by a steady flow of gas.</dd></div>
+    <div><dt>Droplet test</dt><dd>Usually one drop of liquid fuel, a few millimetres wide.</dd></div>
+    <div><dt>Smoke test</dt><dd>A cabin material heated until it smokes, but kept below the point where it catches fire.</dd></div>
+    <div><dt>In the jet</dt><dd>These flames ran inside out. Oxygen flowed from the burner into a chamber of fuel gas, so the number describes the flow and says nothing about the air around it. Everything above 40% is this kind.</dd></div>
+    <div><dt>Still burning when stopped</dt><dd>The gas was turned off while the flame was alive. The time says when that happened, so it could have burned longer.</dd></div>
+    <div><dt>Not listed</dt><dd>NASA’s summary table has no number there. It may be in the videos and reports.</dd></div>
+    <div><dt>Droplet was disrupted</dt><dd>Something happened to the drop itself, and that ended the test.</dd></div>
+    <div><dt>PMMA, SIBAL, Nomex, Kapton</dt><dd>PMMA is acrylic, a hard clear plastic. SIBAL is a cloth of cotton and fibreglass. Nomex is a cloth made to resist fire. Kapton is a plastic film that stands heat.</dd></div>
+    <div><dt>PSI-159#128</dt><dd>Investigation 159 in NASA’s library, then our count of the row in its tables.</dd></div>
+  </dl>
+</section>
+<section class="tests">
+  <div class="bar"><h2>Every test</h2><div class="row" id="pick" role="group" aria-label="Show"></div><input id="find" type="search" placeholder="Fuel or test" aria-label="Find a fuel or a test"></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Every test"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Test</th><th scope="col">Fuel</th><th scope="col" class="r">Oxygen</th><th scope="col" class="r">Pressure</th><th scope="col">What happened</th><th scope="col" class="r">Burned for</th></tr></thead><tbody id="rows" role="rowgroup"></tbody></table></div>
+  <button id="more">Show more</button>
+</section>
+<section id="sources">
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://psi.nasa.gov/physci/repo/search">NASA Physical Sciences Informatics</a> is a free public library. We counted 1,883 rows in its fire and smoke test tables, all from microgravity. 1,029 come from the combustion rack, 837 from the glovebox (117 of them from smoke tests) and 17 from cargo ships. Five more tables list test days instead of single tests, so they are not in the count. Three drops tested at 5 atm lie beyond the right edge of the map. A row is not always a separate fire. Every row above links to the investigation it came from.</li>
+    <li><b>Near</b> means inside the ring: 5 points of oxygen count the same as 25 kPa. It shows what was tested, not what would happen.</li>
+    <li><a id="paper">Saffire VI</a> burned cloth and plastic close to Moon-base air. NASA published it in a paper and we found no table for it in the library, so it is not in the count. The hollow marks show it.</li>
+    <li><a href="https://ntrs.nasa.gov/citations/20260002050">34% oxygen at 56.5 kPa</a> is the air NASA is targeting for long Moon stays. The paper calls it one solution, and NASA is testing others.</li>
+    <li><a href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">Apollo 1</a>, NASA Safety and Mission Assurance.</li>
+    <li>The station model, the Moon terrain and the photographs our models follow are NASA's: <a href="https://images.nasa.gov/details/GRC-2006-C-00540">rack</a>, <a href="https://images.nasa.gov/details/iss040e086481">flame</a>, <a href="https://images.nasa.gov/details/iss047e152988">Cygnus</a>. The rack, glovebox, capsule, ship and Moon base are our drawings, not to scale. Earth maps: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized and merged.</li>
+  </ul>
+</section>
+</main>
+<script src="data.js"></script><script type="module" src="data-page.js"></script>
+</body></html>

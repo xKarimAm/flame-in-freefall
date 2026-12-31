@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebreak: fire with no way up (prototype)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23b0628c' stroke='%234c8dff' stroke-width='6'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#07080c;--ink:#f3f5f8;--soft:#b4bac6;--blue:#4c8dff;--moon:#f0e24a;--gutter:clamp(20px,4vw,64px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ground);color:var(--ink);font:400 clamp(1.0625rem,1rem + .25vw,1.1875rem)/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;z-index:1}
+section{height:180svh}
+section:last-of-type{height:100svh}
+.copy{position:sticky;top:0;height:100svh;padding:clamp(76px,11svh,120px) var(--gutter) clamp(28px,6svh,64px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:20px}
+h1,h2,.count{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:.9;text-transform:uppercase;text-wrap:balance}
+h1{font-size:clamp(4rem,11.5vw,11.5rem);max-width:6.2em}
+h2{font-size:clamp(2.5rem,5.2vw,5.5rem);max-width:9em}
+.count{font-size:clamp(7rem,19vw,19rem);line-height:.78;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.count{margin-bottom:.07em}
+.count+h2{font-size:clamp(1.75rem,3vw,3rem);max-width:14em}
+p{max-width:36ch}
+a{color:inherit;text-underline-offset:.22em;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+a:hover{color:var(--blue)} :focus-visible{outline:3px solid var(--moon);outline-offset:4px}
+.src{font-size:.875rem;color:var(--soft)}
+header{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--gutter)}
+header a{text-decoration:none;font-weight:500}
+.brand{font-family:"Barlow Condensed";font-weight:700;font-size:1.625rem;letter-spacing:-.01em}
+.btn{display:inline-block;background:var(--moon);color:#0b0c10;font:500 1.0625rem Barlow,sans-serif;padding:14px 22px;border:0;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#fff;color:#0b0c10}.btn:active{transform:scale(.97)}
+.quiet{background:#1a1e2a;color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:10px}
+.live{width:min(410px,100%);display:grid;gap:12px}
+.live label{display:flex;justify-content:space-between;font-weight:500}
+.live output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--moon);cursor:grab}
+#answer{min-height:6em;max-width:40ch}
+#axes{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;font-size:.875rem;color:var(--soft)}
+#axes span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+#axes .lf{transform:translate(0,-50%)}
+#axes .mk{background:var(--ground);padding:0 6px;color:var(--moon);font-weight:500;transform:translate(16px,-50%)}
+@media(max-width:760px){
+ .copy{gap:14px;padding-bottom:28px} p{max-width:none} .count{font-size:34vw} h1{font-size:19vw}
+ .live{gap:4px} .live .row{flex-wrap:nowrap} .live .btn{padding:12px 14px;font-size:1rem} #answer{min-height:5.6em;font-size:1rem}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a class="brand" href="#top">Firebreak</a><a href="https://xkarimam.github.io/flame-in-freefall/">Open the data</a></header>
+<div id="axes" aria-hidden="true"></div>
+<main id="top">
+<section><div class="copy"><h1>Fire with no way up</h1><p>NASA's archive holds 1,883 test records from fire experiments in weightlessness. Follow one flame through the places they burned, down to the Moon, where the archive has none.</p></div></section>
+<section><div class="copy"><h2>Apollo 1, January 1967</h2><p>A fire broke out in the cabin during a ground test. The air was 100% oxygen. The crew of three died. NASA then changed the hatch, the materials and the suits.</p><p class="src"><a href="https://sma.nasa.gov/sma-disciplines/accllp/apollo-1">NASA Safety and Mission Assurance</a></p></div></section>
+<section><div class="copy"><h2>Now let go of gravity</h2><p>On Earth, hot air rises and pulls a flame into a point. In freefall nothing rises. The flame turns round and burns blue.</p><p class="src"><a href="https://images.nasa.gov/details/GRC-1998-C-00485">Drawn after NASA image GRC-1998-C-00485</a></p></div></section>
+<section><div class="copy"><div class="count">1,029</div><h2>Tests in the combustion rack</h2><p>On the space station, droplets and jets of fuel burned inside a sealed chamber. Each small flame here is one recorded test.</p><p class="src"><a href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-69">FLEX and four more, NASA PSI</a></p></div></section>
+<section><div class="copy"><div class="count">720</div><h2>Tests in the glovebox</h2><p>Cloth, plastic and gas burned in a small wind tunnel. Another 117 tests, the grey ones, measured smoke.</p><p class="src"><a href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-25">BASS-II, SPICE and SAME, NASA PSI</a></p></div></section>
+<section><div class="copy"><div class="count">17</div><h2>Test records from a cargo ship</h2><p>Samples burned inside Cygnus after it had left the station. The four grey ones are airflow checks made before a burn.</p><p class="src"><a href="https://psi.nasa.gov/physci/repo/data/investigations/PSI-98">Saffire I to III, NASA PSI</a></p></div></section>
+<section><div class="copy"><h2>Every test, at once</h2><p>Each table recorded air in its own units. Firebreak converts them to one scale, so tests from different machines can be compared.</p></div></section>
+<section><div class="copy"><h2>Choose your air</h2><div class="live"><label for="kpa">Air pressure <output id="kpaO"></output></label><input id="kpa" type="range" min="20" max="340" step="0.5" value="101.5"><label for="o2">Oxygen <output id="o2O"></output></label><input id="o2" type="range" min="10" max="100" step="0.5" value="21"><div class="row"><button class="btn" data-p="56.5" data-o="34">Moon-base air</button><button class="btn quiet" data-p="101.5" data-o="21">Station air</button></div><p id="answer" aria-live="polite"></p></div></div></section>
+<section><div class="copy"><div class="count">0</div><h2>Tests in Moon gravity</h2><p>For long Moon stays NASA is targeting air with 34% oxygen. No test in this archive ran in Moon gravity.</p><a class="btn" href="https://xkarimam.github.io/flame-in-freefall/">Open the data</a><p class="src"><a href="https://ntrs.nasa.gov/citations/20260002050">Target air: NASA, July 2026</a>. Spacecraft are drawings, not to scale.</p></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="data.js"></script>
+<script type="module" src="main.js"></script>
+</body></html>

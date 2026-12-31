@@ -8,7 +8,9 @@ Karim switches between three Claude accounts. Every session, on every account, *
 Times are local (UTC+3).
 
 ## Last action
-2026-11-15 19:40, build session 4: read the first block of `STATE.md`. K3-K9 and K13 merged (#26-#36), live site checked. Karim is submitting both forms (deadline 20:00 AST) and presents at 21:00 AST.
+2026-12-31 afternoon, finishing session (Opus): **Firebreak is finished.** Karim, 13:10: "it looks great, submit everything to github and lets wrap this beautiful project up". Karim, 13:12: merge pull request 37 once every check passes, new site live, hackathon version at `/hackathon/`, no rebuild in `web/`, MIT licence. The live site is `prototypes/falling-flame-v2/`, published by `.github/workflows/pages.yml` on every push to `main`. Three rounds of refuter and outside QA checks were fixed. Open: issue 38 (pipeline rows), and a real phone, Firefox, Safari and a screen reader were never tried.
+
+Before that: 2026-11-15 19:55, build session 5 (Fable): Karim 19:54: "i wont be able to submit this project so maybe we will finish it later on". Neither form submitted. Stopped. Title slide added to a copy of the deck (`docs/presentation/Firebreak-deck-titled.pptx` and `.pdf`, 6 slides, not committed). Flame-grows-with-oxygen is a local WIP commit `fa0c124` on `lane/web/flame-grows` in `E:if-wt\grow` (402 web tests pass, builds, NOT seen in the browser, not pushed). Karim also said "page 17 of 18 is buggy as heck": not yet looked at.
 
 ## Action table (the plan)
 | # | Action | Who | Status | Done when |
@@ -29,6 +31,8 @@ Times are local (UTC+3).
 | 11 | Languages: en → es + hi (chrome and headlines) → ar | backend | pending | i18n tests green |
 | 12 | Deck (5 min) + 30 s video | Karim + planning | pending | files ready by 18:00 |
 | 13 | Submit the project form (English), then send the deck to the organiser | Karim | pending | before 20:00 |
+| 14 | New story "The fall": design, plan and draft 2 | redesign session | look approved 2026-12-31 03:07; Karim checks draft 2 in the morning | Karim says to start version 1 |
+| 15 | Build F1 to F10 in `docs/plan-fall.xml` | orchestrator + Sonnet coders | blocked by 14 | both live pages show the new version |
 
 ## Log
 | Time | Account / session | Action | Result |
@@ -116,3 +120,7 @@ Times are local (UTC+3).
 | 19:15 | build 4 | Karim: "produce as many sonnet agents as you need". 7 Sonnet coders started on K3-K9, K13 (worktrees `E:if-wt\k*`). K12 `placeholder-data` ("acme") is the real NASA ACME hardware name in `experiments.json`, not a placeholder | PRs pending review |
 | 19:35 | build 4 | Merged #26 K7, #28 K6, #32 K5, #27 K3+K4 (flame = oxygen marker, labelled dots), #30 K9+K8, #31 K13 fan graph, #33 page-18 tidy, #34 hint stack, #35 dashboard links open a readable source note (Karim: raw JSON unacceptable). Each seen in headless Chrome at 1280x720, 1536x864, 1920x1080 | K3-K9, K13 done; K12 edge-text/heavy-borders open |
 | 19:40 | build 4 | #36 nudge once + source-note wording; handover written; previews stopped | Karim submits |
+| 19:55 | build 5 | Asked Karim: neither form submitted. Gave him the paste list; added a title slide (`Firebreak-deck-titled.pptx/.pdf`, 6 slides). His request: flame grows small to big with oxygen: WIP commit `fa0c124` on `lane/web/flame-grows` (`E:if-wt\grow`), tests green, not seen in the browser. He reported page 17 as buggy (not investigated). 19:54 Karim: won't be able to submit, finish later | stopped; nothing pushed or merged |
+| 2026-12-31 02:11 | redesign | Installed pstack, GSAP skills and three.js skills (Karim approved); built the prototype on real data; checked 139 place facts at their sources (129 confirmed, the other 10 are not used); found that 4 of the 17 Saffire rows are airflow checks, not burns; wrote FALL.md and plan-fall.xml | waiting for Karim |
+| 2026-12-31 03:07 | redesign | Karim approved the look ("these look absolutely amazing"), asked for a story from the data, fewer labels, and a GitHub setup like Halo's. Built it overnight | Pull request open, waiting for Karim |
+| 2026-12-31 13:55 | finishing | Round 3 findings fixed, `layout.mjs` added, README film and pictures remade, MIT licence, `pages.yml` publishes the new story at the root and the hackathon version at `/hackathon/`. Pull request 37 to be merged on green, on Karim's word of 13:12. |
