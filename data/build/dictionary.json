@@ -33,7 +33,7 @@
     "unit": null,
     "meaning": "Fuel or sample material burned, as recorded.",
     "records": 1883,
-    "non_null": 1761
+    "non_null": 1881
   },
   {
     "file": "tests.json",
@@ -123,7 +123,7 @@
     "unit": null,
     "meaning": "Outcome cell as written in the source.",
     "records": 1883,
-    "non_null": 614
+    "non_null": 618
   },
   {
     "file": "tests.json",
@@ -139,9 +139,9 @@
     "field": "pressure_note",
     "type": "string",
     "unit": null,
-    "meaning": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2).",
+    "meaning": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2), or the starting pressure as 'pinit (atm) = <cell>' when the mean-pressure cell is empty.",
     "records": 1883,
-    "non_null": 12
+    "non_null": 32
   },
   {
     "file": "tests.json",

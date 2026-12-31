@@ -83,7 +83,7 @@
           "string",
           "null"
         ],
-        "description": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2)"
+        "description": "raw cell text when the pressure cell could not be parsed (COVERAGE.md rule 2), or the starting pressure as 'pinit (atm) = <cell>' when the mean-pressure cell is empty"
       },
       "flow_cm_s": {
         "type": [

@@ -100,7 +100,7 @@ The rack, glovebox, capsule, cargo ship and Moon base are built by Python script
 - A value that NASA's table leaves out is shown as "Not listed". A range is shown as a range. An oxygen note that is not a number, such as RAMP, is shown as "Not listed", and a burn time NASA calls "Insignificant" is shown in that word. Nothing is guessed.
 - A record is a row in a NASA table. It is not always a separate fire: some rows are smoke tests, airflow checks or repeats.
 - `build-data.py` stops if any count in the story no longer matches the data.
-- CI runs 95 pipeline tests and 402 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs`, `smooth.mjs` and `table.mjs`.
+- CI runs 96 pipeline tests and 403 web tests on every push. They cover the data and the hackathon version. The live site has its own browser checks, run by hand: `check.mjs`, `drive.mjs`, `edge.mjs`, `phone.mjs`, `layout.mjs`, `smooth.mjs` and `table.mjs`.
 
 ## What is not done
 

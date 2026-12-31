@@ -126,7 +126,7 @@
   "ui.nearest.not-placed.intro": "ये बड़े-कपड़े वाले परीक्षण कमरे जैसे सबसे ज़्यादा हैं, पर दबाव दर्ज नहीं था, इसलिए ये चार्ट पर नहीं हैं।",
   "ui.nearest.not-placed.others": "{n} और परीक्षण चार्ट पर नहीं हैं।",
   "ui.outcome.extinction": "लौ बुझ गई",
-  "ui.outcome.disruption": "लौ टूट गई",
+  "ui.outcome.disruption": "बूंद टूट गई",
   "ui.outcome.completion": "परीक्षण पूरा हुआ",
   "ui.outcome.self-extinguished": "अपने आप बुझ गया",
   "ui.outcome.burned": "जल गया",

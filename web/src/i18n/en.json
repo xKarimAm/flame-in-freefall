@@ -198,7 +198,7 @@
   "ui.nearest.not-placed.intro": "These large-fabric tests are the most cabin-like, but no pressure was recorded, so they are not on the chart.",
   "ui.nearest.not-placed.others": "{n} other tests are not placed.",
   "ui.outcome.extinction": "Flame went out",
-  "ui.outcome.disruption": "Flame disrupted",
+  "ui.outcome.disruption": "Droplet was disrupted",
   "ui.outcome.completion": "Completed the test run",
   "ui.outcome.self-extinguished": "Went out by itself",
   "ui.outcome.flow-terminated": "Flow was terminated (as recorded)",

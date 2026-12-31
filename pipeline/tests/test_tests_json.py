@@ -88,3 +88,15 @@ def test_no_outcome_guessed_for_files_without_outcome_column():
 def test_zero_pressure_glitch_is_null_with_note():
     row = {r["id"]: r for r in build_tests(SNAPSHOT)}["PSI-69#114"]
     assert row["pressure_kpa"] is None and row["pressure_note"] == "0"
+
+
+def test_values_the_tables_keep_in_other_cells():
+    tests = build_tests(SNAPSHOT)
+    ethylene = [t for t in tests if t["source"]["file"] == "csv_10_56.csv"]
+    assert len(ethylene) == 120 and {t["fuel"] for t in ethylene} == {"C2H4"}
+    started = [t for t in tests if t["investigation"] == "PSI-10" and t["pressure_kpa"] is None]
+    assert [t["id"] for t in started] == [f"PSI-10#{n}" for n in range(188, 208)]
+    assert {t["pressure_note"] for t in started} == {"pinit (atm) = 0.931972789"}
+    brief = [t["id"] for t in tests if t["outcome_raw"] == "Burn Time (s) = Insignificant"]
+    assert brief == ["PSI-99#1", "PSI-99#2", "PSI-99#3", "PSI-99#4"]
+    assert {t["outcome"] for t in tests if t["id"] in brief} == {"unknown"}

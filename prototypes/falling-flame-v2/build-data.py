@@ -46,7 +46,6 @@ for t in tests:
     assert survey[inv] == "Microgravity Investigation", t["id"]
     file, fuel, inverse = t["source"]["file"], t["fuel"], int(t["source"]["file"] in INVERSE)
     if inverse: assert cell(t, "Flame Type").lower() == "inverse", t["id"]
-    if file == "csv_10_56.csv": fuel = "C2H4"  # the table names its fuel in the column "XC2H4 initial"
     kind = 4 if (fuel or "").startswith("Pre-test") or fuel == "SOOT Cleaning" else CLS[t["fuel_class"]]
     rows.append([PLACE.get(inv, 0), pressure(t), t["o2_pct"], t["id"], fuel, t["outcome_raw"], t["source"]["url"], kind, outcome(t), t["burn_time_s"], inverse, *notes(t)])
 n = [sum(r[0] == i for r in rows) for i in range(4)]
