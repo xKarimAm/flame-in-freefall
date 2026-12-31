@@ -1,7 +1,7 @@
 // node edge.mjs: no 3D graphics, a very slow graphics card, reduced motion, bad link values
 import { homedir } from 'node:os'; import { pathToFileURL } from 'node:url';
 const { Browser, sleep } = await import(pathToFileURL(homedir() + '/.claude/skills/taste-skill/scripts/lib/cdp.mjs')); // needs the taste-skill browser helper
-let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); }, U = 'http://localhost:4200/';
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); }, U = (process.env.SITE ?? 'http://localhost:4200/');
 let turn = 0; // the local python server drops a burst of connections, so the browsers start one after another
 const run = async (args, w, h, url, f) => { await sleep(turn++ * 2500); const b = await Browser.launch({ width: w, height: h, extraArgs: args }); try { const p = await b.newPage({ width: w, height: h }); await f(p, url); } finally { await b.close(); } };
 await Promise.all([

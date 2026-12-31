@@ -4,7 +4,7 @@ const { Browser, sleep } = await import(pathToFileURL(homedir() + '/.claude/skil
 const b = await Browser.launch({ width: 1536, height: 864 }); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); };
 try { const p = await b.newPage({ width: 1536, height: 864 });
   const errs = []; for (const m of ['Runtime.exceptionThrown', 'Log.entryAdded', 'Runtime.consoleAPICalled']) b.on(p.sessionId, m, e => { const l = e.entry?.level ?? e.type ?? 'error'; if (l === 'error' || l === 'warning') errs.push(e.entry?.text ?? e.exceptionDetails?.text ?? JSON.stringify(e.args)); }); await p.send('Log.enable');
-  await p.goto('http://localhost:4200/', { settleMs: 2000 });
+  await p.goto((process.env.SITE ?? 'http://localhost:4200/'), { settleMs: 2000 });
   ok('scene is running', await p.eval('!!window.__p'));
   const seen = await p.eval(`(async()=>{const r=new Set;for(let y=0;y<document.body.scrollHeight;y+=innerHeight/3){scrollTo(0,y);await new Promise(requestAnimationFrame);r.add([...document.querySelectorAll('.count')].map(e=>e.textContent).join(' / '))}return [...r]})()`);
   ok('counts never show another number', seen.length === 1 && seen[0] === '100% / 1,029 / 251 / 17 / 986 / 42 / 0', seen.join(' | '));

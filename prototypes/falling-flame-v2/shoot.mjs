@@ -4,7 +4,7 @@ const { Browser, sleep } = await import(pathToFileURL(homedir() + '/.claude/skil
 const [w, h, out, ts = '0,1,2,3,4,5,6,7,8'] = process.argv.slice(2), W = +w, H = +h;
 const b = await Browser.launch({ width: W, height: H });
 try {
-  const p = await b.newPage({ width: W, height: H }); await p.goto('http://localhost:4200/shot.html', { settleMs: 500 });
+  const p = await b.newPage({ width: W, height: H }); await p.goto((process.env.SITE ?? 'http://localhost:4200/') + 'shot.html', { settleMs: 500 });
   for (let i = 0; i < 40 && !await p.eval('!!window.__p?.loaded'); i++) await sleep(250);
   await p.eval(`scrollTo(0,${ts.split(',')[0]}*innerHeight*1.8)`); await sleep(2200);
   for (const t of ts.split(',')) { await p.eval(`(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,${t}*innerHeight*1.8)})()`); await sleep(1500); await p.screenshot({ path: `${out}-${t}.jpg` }); }

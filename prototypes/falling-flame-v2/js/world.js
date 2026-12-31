@@ -14,7 +14,7 @@ const CUT = 'if(vOb.z>.2){vec2 q=abs(vOb.xy-vec2(-.55,0.))-vec2(2.55,1.05)*uCut;
 export const light = { station: { value: new THREE.Color(0, 0, 0) }, flame: { value: new THREE.Color(0, 0, 0) }, env: { value: 0 }, glow: { value: 0 }, cut: { value: 0 } };
 export const scales = fetch(A + 'scales.json').then(r => r.json());
 export function baked(name, scale, env, { moving = false, cut = false, grain = 38 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMap: env, roughness: 1, metalness: 1 }), map = tex('lm_' + name + '.webp', false); map.flipY = false; m.customProgramCacheKey = () => 'baked-' + name; // without this three.js reuses the first mesh's program, and its numbers, for all of them
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMap: env, roughness: 1, metalness: 1 }), map = tex('lm_' + name + '.webp', false); map.flipY = false; m.userData.map = map; m.customProgramCacheKey = () => 'baked-' + name; // without this three.js reuses the first mesh's program, and its numbers, for all of them
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uLm: { value: map }, uSt: light.station, uFl: light.flame, uEnv: light.env, uGl: light.glow, uCut: light.cut });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aPbr,aAtlas;varying vec2 vPbr,vAt;varying vec3 vOb,vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr=vec2(aPbr.x,1.-aPbr.y);vAt=aAtlas;vOb=position;vOn=normal;');

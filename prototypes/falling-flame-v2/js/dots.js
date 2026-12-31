@@ -22,7 +22,7 @@ export function makeDots(T) {
     vertexShader: `attribute vec3 aPlace,aField,aChart;attribute vec4 aInfo;attribute float aNear,aSame,aGrey,aSolid;uniform float dark,last,t,set,field,chart,live,k,ph;uniform vec4 reveal;uniform vec2 sc;varying vec2 q;varying float b,sm,nr,ho,wm;
     float st(float v,float o){return smoothstep(0.,1.,clamp(v*1.6-o*.6,0.,1.));}
     void main(){ q=(uv-.5)*3.2; float c=aInfo.y,z=aInfo.z; float r=c<.5?reveal.x:c<1.5?reveal.y:c<2.5?reveal.z:reveal.w; float mine=c<.5?3.:c<2.5?4.:5.;
-      float f=st(field,z), h=st(chart,fract(z*7.)); float here=set>5.5?1.:mix(step(abs(set-mine),.1),1.,step(.001,field)); if(set>3.5&&set<4.5&&c<2.5&&aSolid<.5)here*=step(.001,field); float on=smoothstep(0.,.16,r*1.16-aInfo.x)*here;
+      float f=st(field,z), h=st(chart,fract(z*7.)); float here=set>5.5?1.:mix(step(abs(set-mine),.1),1.,smoothstep(0.,.3,field)); if(set>3.5&&set<4.5&&c<2.5&&aSolid<.5)here*=smoothstep(0.,.3,field); float on=smoothstep(0.,.16,r*1.16-aInfo.x)*here;
       float e=on*on*(3.-2.*on), a=(1.-e)*(3.+z*4.); vec3 pl=aPlace; pl.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*pl.xy; vec3 p=pl*e; p+=.10*vec3(sin(t*.5+z*40.),cos(t*.43+z*70.),sin(t*.37+z*90.))*(1.-h)*e;
       float w=t*.05+z*.0; vec3 fl=aField; float s1=w*(1.+.35*sin(z*30.)); fl.xz=mat2(cos(s1),-sin(s1),sin(s1),cos(s1))*fl.xz; p=mix(p,fl,f); p=mix(p,vec3(aChart.xy*sc,aChart.z),h);
       sm=aGrey; nr=aNear*live; wm=aSolid; float die=max(aInfo.w>.9?0.:dark,last*(1.-aNear)), g0=z*.72, out1=smoothstep(g0,g0+.28,die); b=on*(1.-out1)*(1.+2.2*sin(3.1416*out1)*(1.-h))*mix(1.,.5,live*(1.-aNear)); ho=(1.-h);
