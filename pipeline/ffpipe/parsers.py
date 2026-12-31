@@ -39,9 +39,9 @@ def cfig_outcome(hot_raw, self_raw, comments, outcome_header):
     return ("unknown", raw)
 
 
-def saffire_outcome(burn):
+def saffire_outcome(burn, raw=""):
     if burn is None:
-        return ("unknown", None)
+        return ("unknown", f"Burn Time (s) = {raw}" if raw else None)
     return ("burned", f"Burn Time (s) = {burn:g}")
 
 
@@ -126,7 +126,13 @@ def parse_cfig(spec, row, number):
 
 
 def parse_flame_design(spec, row, number):
-    return _make(spec, row, number)
+    out = _make(spec, row, number)
+    if out["fuel"] is None and "XC2H4 initial" in row:
+        out["fuel"] = "C2H4"  # csv_10_56.csv names its fuel only in this column's header
+    start = _cell(row, "pinit (atm)")
+    if out["pressure_kpa"] is None and start and "pressure_note" not in out:
+        out["pressure_note"] = f"pinit (atm) = {start}"
+    return out
 
 
 def parse_spice(spec, row, number):
@@ -135,8 +141,8 @@ def parse_spice(spec, row, number):
 
 def parse_saffire(spec, row, number):
     cols = spec.columns
-    burn = parse_burn(_cell(row, cols["burn_time_s"])) if "burn_time_s" in cols else None
-    return _make(spec, row, number, saffire_outcome(burn))
+    raw = _cell(row, cols.get("burn_time_s"))
+    return _make(spec, row, number, saffire_outcome(parse_burn(raw), raw))
 
 
 def parse_bass2(spec, row, number):

@@ -167,13 +167,16 @@ describe("inside one investigation", () => {
     const root = renderCompare(ctx);
     document.body.append(root);
     const sel = root.querySelector("select.dash-inside-pick") as HTMLSelectElement;
-    sel.value = "PSI-10";
-    sel.dispatchEvent(new Event("change", { bubbles: true }));
-    // PSI-10 has C2H4, C3H8 and tests with no fuel recorded
-    const inside = root.querySelector(".dash-inside")!;
-    expect(inside.textContent).toContain("C2H4");
-    expect(inside.textContent).toContain("C3H8");
-    expect(inside.textContent).toContain("no fuel recorded");
+    const inside = (id: string): string => {
+      sel.value = id;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      return root.querySelector(".dash-inside")!.textContent!;
+    };
+    const flame = inside("PSI-10");
+    expect(flame).toContain("C2H4");
+    expect(flame).toContain("C3H8");
+    expect(flame).not.toContain("no fuel recorded");
+    expect(inside("PSI-99")).toContain("no fuel recorded"); // two rows leave the material cell empty
     root.remove();
   });
 });
