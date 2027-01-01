@@ -64,8 +64,9 @@ assert longest[9] == 304 and longest[8] == "self-extinguished"
 aboard = {e["id"] for e in json.loads((root / "data/build/experiments.json").read_text("utf8")) if "International Space Station" in (e["platform"] or "")}
 assert sum(t["investigation"] in aboard and PLACE.get(t["investigation"]) != 3 for t in tests) == 1866  # NASA lists the station for two of the cargo ship studies too
 silicone = next(t for t in tests if t["id"] == "PSI-99#1")
-assert [cell(silicone, k) for k in ("Material", "1-g Burn Length", "Burn Time (s)")] == ["Silicone", "Complete", "Insignificant"]
-assert any(t["fuel"] == "PMMA sphere 2 cm" for t in tests) and round(56.5 * 34 / (101.4 * 21), 1) == .9
+assert [cell(silicone, k) for k in ("Material", "Samle Thickness ", "1-g Burn Length", "?-g Burn Length", "Burn Time (s)")] == ["Silicone", "0.27 mm", "Complete", "~ 0", "Insignificant"]
+box = " ".join(t["fuel"] or "" for t in tests if t["investigation"] == "PSI-26")
+assert all(w in box for w in ("PMMA sphere 2 cm", "candle", "SIBAL"))
 assert [sum(r[7] == 2 and r[0] == p for r in rows) for p in (1, 3)] == [250, 13] and sum(r[7] == 4 for r in rows) == 5
 assert max(r[2] for r in full) == 85 and max(r[2] for r in full if not r[10]) <= 40.5
 near = [r for r in full if ((r[1] - 56.5) / 25) ** 2 + ((r[2] - 34) / 5) ** 2 <= 1]
